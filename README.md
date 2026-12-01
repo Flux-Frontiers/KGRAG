@@ -6,7 +6,10 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20018524-blue.svg)](https://doi.org/10.5281/zenodo.20018524)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Flux-Frontiers/KGRAG/main/assets/logos/kgrag_banner.png" alt="KGRAG logo" width="720"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Flux-Frontiers/KGRAG/main/assets/logos/kgrag_banner.png">
+    <img src="https://raw.githubusercontent.com/Flux-Frontiers/KGRAG/main/assets/logos/kgrag_banner_paper.png" alt="KGRAG logo" width="720"/>
+  </picture>
 </p>
 
 **KGRAG** -- Knowledge Compiler and Federated Retrieval Layer for Ontologically Grounded Domains

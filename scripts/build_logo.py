@@ -20,6 +20,8 @@ Writes, under ``assets/``:
 - ``kgrag_logo_1024x1024.svg`` and ``.png``: the square mark
 - ``logos/kgrag_icon.svg``: the mark reduced for 64 px and below
 - ``logos/kgrag_banner.svg`` and ``logos/kgrag_banner.png``
+- ``kgrag_logo_paper.{svg,png}`` and ``logos/kgrag_banner_paper.{svg,png}``:
+  the mark and banner in the paper inks, for light-mode pages
 - ``logos/logo_{512,256,128}.png`` from the mark and ``logos/logo_{64,32}.png``
   from the icon
 - ``badges/badge_200.png`` from the mark and ``badges/badge_{80,40,20}.png``
@@ -161,6 +163,17 @@ def frame(w: float, h: float, inset: float, c: float, heavy: float) -> str:
     return "".join(out)
 
 
+def role(name: str, body: str, on: bool) -> str:
+    """Mark ``body`` as the frame, name or part line for ``at.paper``.
+
+    :param name: ``frame``, ``name`` or ``part``.
+    :param body: The SVG elements of that role.
+    :param on: Wrap only when drawing for paper, so the obsidian files keep
+        their bytes.
+    """
+    return f'<g data-role="{name}">{body}</g>' if on else body
+
+
 def svg(w: int, h: int, title: str, body: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
@@ -169,12 +182,16 @@ def svg(w: int, h: int, title: str, body: str) -> str:
     )
 
 
-def mark(display, mono) -> str:
-    """512 square mark: the fan, the name and the part line beneath."""
-    body = frame(512, 512, 10, 26, 5) + fan()
-    body += display.path(NAME, 256, 430, 40, 0.2, "middle", GOLD)
-    body += mono.path(PART, 256, 462, 13.5, 0.3, "middle", MINT)
-    return svg(512, 512, "KGRAG mark, Art Techno", body)
+def mark(display, mono, paper: bool = False) -> str:
+    """512 square mark: the fan, the name and the part line beneath.
+
+    :param paper: Draw it in the paper inks.
+    """
+    body = role("frame", frame(512, 512, 10, 26, 5), paper) + fan()
+    body += role("name", display.path(NAME, 256, 430, 40, 0.2, "middle", GOLD), paper)
+    body += role("part", mono.path(PART, 256, 462, 13.5, 0.3, "middle", MINT), paper)
+    out = svg(512, 512, "KGRAG mark, Art Techno", body)
+    return at.paper(out) if paper else out
 
 
 def icon() -> str:
@@ -183,14 +200,16 @@ def icon() -> str:
     return svg(64, 64, "KGRAG icon, Art Techno", body + fan_small())
 
 
-def banner(display, mono) -> str:
+def banner(display, mono, paper: bool = False) -> str:
     """1280 x 320 banner: the fan left, the name and part line right.
 
     The name is set as large as the room right of the fan allows, and the
     pair is centered on the banner's height.
+
+    :param paper: Draw it in the paper inks.
     """
     s = 0.78
-    body = frame(1280, 320, 10, 18, 3)
+    body = role("frame", frame(1280, 320, 10, 18, 3), paper)
     body += (
         f'<g transform="translate({f(230 - 256 * s)} {f(160 - 212 * s)}) scale({s})">{fan()}</g>'
     )
@@ -200,9 +219,10 @@ def banner(display, mono) -> str:
     cap = display.cap * size / display.upm
     pcap = mono.cap * part / mono.upm
     base = (320 - (cap + gap + pcap)) / 2 + cap
-    body += display.path(NAME, cx, base, size, 0.2, "middle", GOLD)
-    body += mono.path(PART, cx, base + gap + pcap, part, 0.3, "middle", MINT)
-    return svg(1280, 320, "KGRAG banner, Art Techno", body)
+    body += role("name", display.path(NAME, cx, base, size, 0.2, "middle", GOLD), paper)
+    body += role("part", mono.path(PART, cx, base + gap + pcap, part, 0.3, "middle", MINT), paper)
+    out = svg(1280, 320, "KGRAG banner, Art Techno", body)
+    return at.paper(out) if paper else out
 
 
 def render(src: Path, out: Path, w: int, h: int) -> None:
@@ -249,10 +269,16 @@ def main() -> None:
     mark_svg.write_text(mark(display, mono))
     icon_svg.write_text(icon())
     banner_svg.write_text(banner(display, mono))
+    mark_paper = assets / "kgrag_logo_paper.svg"
+    banner_paper = logos / "kgrag_banner_paper.svg"
+    mark_paper.write_text(mark(display, mono, paper=True))
+    banner_paper.write_text(banner(display, mono, paper=True))
 
     mark_png = mark_svg.with_suffix(".png")
     render(mark_svg, mark_png, 1024, 1024)
     render(banner_svg, banner_svg.with_suffix(".png"), 2560, 640)
+    render(mark_paper, mark_paper.with_suffix(".png"), 1024, 1024)
+    render(banner_paper, banner_paper.with_suffix(".png"), 2560, 640)
     with tempfile.TemporaryDirectory() as tmp:
         icon_png = Path(tmp) / "icon.png"
         render(icon_svg, icon_png, 1024, 1024)
