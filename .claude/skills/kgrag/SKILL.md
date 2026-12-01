@@ -17,7 +17,8 @@ Claude_T = KnowledgeTree traversal  [+ optional LLM synthesis]
 
 ## Fleet Installation
 
-One script installs every adaptor as a `uv tool --editable` global command:
+One script, run from the kgrag repo root (`~/repos/kgrag`), installs every
+adaptor as a `uv tool --editable` global command:
 
 ```bash
 # Install/refresh the entire fleet
@@ -216,7 +217,7 @@ memorykg mcp --repo .
 
 **Rebuild after any `docs/` or identity doc change:**
 ```bash
-memorykg-build --repo /Users/egs/repos/kgrag \
+memorykg-build --repo ~/repos/kgrag \
   --exclude-dir articles --exclude-dir books --exclude-dir pepys \
   --exclude-dir patents --exclude-dir src --exclude-dir tests \
   --exclude-dir dist --exclude-dir .venv --exclude-dir scripts \
