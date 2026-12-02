@@ -395,9 +395,9 @@ connectome-kg = ">=0.10.1"
 vault-kg = ">=0.6.1"
 # No extra declares these four, so there is no floor to keep in step with;
 # each is floored at the release its adapter test was first run against.
-# agent-kg 0.13.0: the adapter test moves the profile root with
-# AGENTKG_PROFILE_ROOT, which older releases ignore.
-agent-kg = ">=0.14.0"
+# agent-kg 0.15.0: stores may now hold session, prompt and event nodes, and
+# older releases raise on a node kind they do not know.
+agent-kg = ">=0.15.0"
 genealogy-kg = ">=0.6.0"
 swift-kg = ">=0.5.1"
 tscode-kg = ">=0.8.1"

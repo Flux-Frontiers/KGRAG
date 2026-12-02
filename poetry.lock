@@ -2,14 +2,14 @@
 
 [[package]]
 name = "agent-kg"
-version = "0.14.1"
+version = "0.15.0"
 description = "Conversational memory as a knowledge graph"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["dev"]
 files = [
-    {file = "agent_kg-0.14.1-py3-none-any.whl", hash = "sha256:75ec9db9aee77974bdfbc96793fa5964b03f5219b5d414f16c9c744c1252a214"},
-    {file = "agent_kg-0.14.1.tar.gz", hash = "sha256:5d3444b5c3920fc79a11c305735bc7a2a1c417eee82bd8e8adf8f7fdfa87a84b"},
+    {file = "agent_kg-0.15.0-py3-none-any.whl", hash = "sha256:3073c2e545ad5e6cab73f2e44504dfaecc688212093c36cb8c4390f6ceb4f1e4"},
+    {file = "agent_kg-0.15.0.tar.gz", hash = "sha256:6a1d20cde0e1849672f25a75b97ace5d8b4aa08884e0d22e16a7d29775941da1"},
 ]
 
 [package.dependencies]
@@ -7420,4 +7420,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "c3d00a2211239d747454d0a6f7d8374b5180d74d728ac4b3d37741460bd5e5f9"
+content-hash = "972b2eeb544358c67c0678b8ff7df140fe1295152ed2d3271d3fa675872ace2e"
