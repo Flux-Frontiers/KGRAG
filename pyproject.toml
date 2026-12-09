@@ -135,7 +135,7 @@ dependencies = [
     "rich>=14.3.3,<15",
     # Capped below 6 here: the SDK's [semantic] does not cap it, and a fresh
     # install would otherwise resolve 6.x, which the fleet has not adopted.
-    "sentence-transformers>=5.2.0,<6",
+    "sentence-transformers>=5.4.1,<6",
     # Declared only so [tool.poetry.dependencies] can route Linux installs to
     # the CPU wheel index below; the stack itself comes from [semantic].
     "torch>=2.5.1",

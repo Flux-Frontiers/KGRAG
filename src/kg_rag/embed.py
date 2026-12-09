@@ -10,8 +10,8 @@ pycode_kg.index.Embedder) and provides two concrete implementations:
                        No torch dependency. Works on Raspberry Pi, Apple Silicon,
                        Snapdragon, and x86 alike.
 
-  SentenceTransformerEmbedder — thin shim around the sentence-transformers
-                       library for back-compat with existing torch environments.
+  SentenceTransformerEmbedder — kg_utils.embedder's, the class the KGs are
+                       built with, for existing torch environments.
                        Not used by default; present so callers can construct one
                        explicitly when torch IS available and preferred.
 
@@ -46,7 +46,9 @@ from __future__ import annotations
 
 import os
 
-from kg_rag._embedders import Embedder, LlamaCppEmbedder, SentenceTransformerEmbedder
+from kg_utils.embedder import SentenceTransformerEmbedder
+
+from kg_rag._embedders import Embedder, LlamaCppEmbedder
 
 __all__ = ["Embedder", "make_embedder"]
 

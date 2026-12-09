@@ -22,16 +22,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **The shared embedder is kg_utils'.** `kg_rag._embedders` now re-exports
-  `kg_utils.embedder.SentenceTransformerEmbedder` instead of keeping its own
-  copy, so query vectors come from the same class the KGs were built with.
-  The old import path still works. Measured on bge-small-en-v1.5, the vectors
-  are identical to within 3e-8.
+- **The shared embedder is kg_utils'.** kgrag's own
+  `SentenceTransformerEmbedder` copy is gone; `kg_rag.embed` and the model
+  coordinator use `kg_utils.embedder.SentenceTransformerEmbedder`, so query
+  vectors come from the same class the KGs were built with. Measured on
+  bge-small-en-v1.5, the vectors are identical to within 3e-8. The private
+  `kg_rag._embedders.SentenceTransformerEmbedder` name is gone with it:
+  gutenberg-kg 1.44.0's `export-swift` and worker imported it, so pair this
+  release with gutenberg-kg 1.44.1 or later.
 - **The model stack comes from `kgmodule-utils[semantic]`.** The direct
   `transformers` and `safetensors` requirements are gone (the SDK declares
   `transformers>=5.5.0,<6`, the same constraint). `sentence-transformers`
-  keeps its direct `<6` cap, which the SDK does not set, and `torch` stays so
-  Linux installs keep the CPU wheel index.
+  stays declared as `>=5.4.1,<6`: the floor now matches the SDK's, and the
+  `<6` cap is one the SDK does not set. `torch` stays so Linux installs keep
+  the CPU wheel index.
 - **`pandas` moved to the `viz` extra**, the only place it is used (the
   Streamlit app's registry table).
 - **Fleet floors raised to the current releases:** kgmodule-utils 0.33.0,
