@@ -15,6 +15,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when they register one. `kgrag list` marks it with `!` and gives the
   reason. `kgrag health` reports it as a critical `unservable` issue. A
   backed kind that is not built yet draws no warning.
+- **Extras for the last four backed kinds:** `genealogy`, `agent`, `swift`
+  and `typescript`, each also in `all`. Before, those KGs answered only if
+  their package happened to be installed beside kg-rag. `meta` has no extra:
+  metabo-kg is not on PyPI.
+
+### Changed
+
+- **The shared embedder is kg_utils'.** `kg_rag._embedders` now re-exports
+  `kg_utils.embedder.SentenceTransformerEmbedder` instead of keeping its own
+  copy, so query vectors come from the same class the KGs were built with.
+  The old import path still works. Measured on bge-small-en-v1.5, the vectors
+  are identical to within 3e-8.
+- **The model stack comes from `kgmodule-utils[semantic]`.** The direct
+  `transformers` and `safetensors` requirements are gone (the SDK declares
+  `transformers>=5.5.0,<6`, the same constraint). `sentence-transformers`
+  keeps its direct `<6` cap, which the SDK does not set, and `torch` stays so
+  Linux installs keep the CPU wheel index.
+- **`pandas` moved to the `viz` extra**, the only place it is used (the
+  Streamlit app's registry table).
+- **Fleet floors raised to the current releases:** kgmodule-utils 0.33.0,
+  pycode-kg 0.30.0, diary-kg 0.101.1, memory-kg 0.13.1, ftree-kg 0.19.0,
+  agent-kg 0.16.0, genealogy-kg 0.7.0 and tscode-kg 0.8.2.
 
 ### Removed
 
@@ -25,6 +47,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`semantic_floor` works on genealogy KGs.** The genealogy adapter scored
+  hits on the pipeline's reranked score, which is normalized so the top hit
+  of every query reads 1.0, so the floor never discarded anything. It now
+  uses the raw semantic score, as the code and connectome adapters do.
+- **A time-scoped pack keeps dated doc and gutenberg snippets.** Their
+  `pack()` left out node metadata, so a `time_range` scope dropped every
+  snippet while the same scoped query kept its hits.
 - **The diary adapter opens the store the registry names.** It now passes
   the entry's `sqlite_path` and `vectors_path` to `DiaryKG`, as every other
   backed adapter does. Before, a diary KG registered with its store outside

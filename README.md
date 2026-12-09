@@ -93,16 +93,16 @@ Earlier releases: [CHANGELOG.md](https://github.com/Flux-Frontiers/KGRAG/blob/ma
 |------|---------|-------------|
 | `code` | PyCodeKG | Python codebase -- AST-extracted modules, classes, functions, call graphs |
 | `doc` | DocKG | Document corpus -- Markdown/RST/text indexed by topic, section, and entity |
-| `meta` | MetaboKG | Metabolic pathways -- biochemical reaction networks (KEGG, BioCyc) |
+| `meta` | MetaboKG | Metabolic pathways -- biochemical reaction networks (KEGG, BioCyc) *(metabo-kg is not on PyPI; install it from its repository alongside kg-rag)* |
 | `diary` | DiaryKG | Personal diary entries -- timestamped chunk graphs with temporal edges *(diary-kg; `kg-rag[diary]`)* |
-| `agent` | AgentKG | Conversational memory -- Turn/Topic/Task/Summary graph (live session) |
+| `agent` | AgentKG | Conversational memory -- Turn/Topic/Task/Summary graph (live session) *(agent-kg; `kg-rag[agent]`)* |
 | `filetree` | FTreeKG | File system tree -- directory/file/module/dependency structure *(ftree-kg; `kg-rag[filetree]`)* |
 | `memory` | MemoryKG | Episodic memory -- hybrid semantic + structural graph for conversation/event corpora |
 | `gutenberg` | GutenbergKG | Project Gutenberg book corpus -- literature indexed by author, genre, and chapter via DocKG-compatible indices |
-| `genealogy` | GenealogyKG | Genealogical records -- person/family graph with relational edges *(genealogy-kg; install it alongside kg-rag, or the adapter reports unavailable)* |
+| `genealogy` | GenealogyKG | Genealogical records -- person/family graph with relational edges *(genealogy-kg; `kg-rag[genealogy]`)* |
 | `connectome` | ConnectomeKG | Synapse-resolution connectome (FlyWire FAFB v783): neurons, cell types, neuropils and labels, searched by their descriptions *(connectome-kg; `kg-rag[connectome]`. Needs a store built with its vector index)* |
-| `swift` | SwiftKG | Swift codebases -- classes, structs, protocols, extensions, methods, and their calls *(swift-kg)* |
-| `typescript` | TypeScriptKG | TypeScript and JavaScript codebases -- modules, classes, functions, methods, and their calls *(tscode-kg)* |
+| `swift` | SwiftKG | Swift codebases -- classes, structs, protocols, extensions, methods, and their calls *(swift-kg; `kg-rag[swift]`)* |
+| `typescript` | TypeScriptKG | TypeScript and JavaScript codebases -- modules, classes, functions, methods, and their calls *(tscode-kg; `kg-rag[typescript]`)* |
 | `vault` | VaultKG | Obsidian-style Markdown vaults -- notes, sections, tags, and the wikilinks, embeds and typed links (`supports:: [[X]]`) their authors wrote *(vault-kg; `kg-rag[vault]`)* |
 
 ### Stub adapters (protocol boundary, backends under development)
@@ -167,12 +167,17 @@ pip install 'kg-rag[viz2d]'
 # DocKG also backs every GutenbergKG corpus, which queries through it.
 pip install 'kg-rag[kg]'
 
-# DiaryKG, FileTreeKG, ConnectomeKG and VaultKG back kinds most registries
-# never hold, so they have their own extras rather than riding along with [kg].
+# The other kinds have one extra each, rather than riding along with [kg].
+# A KG answers only when its package is installed beside kg-rag;
+# `kgrag list` marks one that cannot.
 pip install 'kg-rag[diary]'
 pip install 'kg-rag[filetree]'
 pip install 'kg-rag[connectome]'
 pip install 'kg-rag[vault]'
+pip install 'kg-rag[genealogy]'
+pip install 'kg-rag[agent]'
+pip install 'kg-rag[swift]'
+pip install 'kg-rag[typescript]'
 
 # With multi-format document ingestion (PDF, Word, PowerPoint, Excel, EPUB, ...)
 pip install 'kg-rag[ingest]'

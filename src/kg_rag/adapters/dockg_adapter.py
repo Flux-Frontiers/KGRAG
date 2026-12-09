@@ -142,6 +142,7 @@ class DocKGAdapter(KGAdapter):
                     source_path=node.get("file_path") or "",
                     content=text,
                     score=relevance.get("score", 0.0),
+                    metadata=node_metadata(node),
                 )
             )
         return snippets

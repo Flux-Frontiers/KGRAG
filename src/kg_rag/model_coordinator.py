@@ -80,7 +80,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from kg_rag._embedders import SentenceTransformerEmbedder
+from kg_utils.embedder import SentenceTransformerEmbedder
 
 logger = logging.getLogger(__name__)
 

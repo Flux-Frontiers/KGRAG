@@ -2,15 +2,16 @@
 
 [[package]]
 name = "agent-kg"
-version = "0.15.0"
+version = "0.16.0"
 description = "Conversational memory as a knowledge graph"
 optional = false
 python-versions = "<3.14,>=3.12"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
-    {file = "agent_kg-0.15.0-py3-none-any.whl", hash = "sha256:3073c2e545ad5e6cab73f2e44504dfaecc688212093c36cb8c4390f6ceb4f1e4"},
-    {file = "agent_kg-0.15.0.tar.gz", hash = "sha256:6a1d20cde0e1849672f25a75b97ace5d8b4aa08884e0d22e16a7d29775941da1"},
+    {file = "agent_kg-0.16.0-py3-none-any.whl", hash = "sha256:33264b493ee2849e6e37860e308da21642db8a5e73b814ee0d07a430280d5489"},
+    {file = "agent_kg-0.16.0.tar.gz", hash = "sha256:f7526e93f8216256d048f663b8fe82cbc222bb330d7551640f61b431d603dff8"},
 ]
+markers = {main = "extra == \"agent\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
@@ -84,11 +85,12 @@ version = "1.0.0"
 description = "Codecs for reading/writing documents in the ANSEL character set."
 optional = false
 python-versions = ">=3.6.2,<4.0.0"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "ansel-1.0.0-py3-none-any.whl", hash = "sha256:f47925beb80bce1ccbde3c4ac6c2c24f80cb586b93b45a2011595bb005e2ea33"},
     {file = "ansel-1.0.0.tar.gz", hash = "sha256:f5648060b8d1daa9013db9c8699c9a97d981ee191c78d5e50e8adade2735b688"},
 ]
+markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [package.extras]
 docs = ["Sphinx", "sphinx-rtd-theme (<1)"]
@@ -218,7 +220,7 @@ files = [
     {file = "blis-1.3.3-cp314-cp314-win_amd64.whl", hash = "sha256:9e5fdf4211b1972400f8ff6dafe87cb689c5d84f046b4a76b207c0bd2270faaf"},
     {file = "blis-1.3.3.tar.gz", hash = "sha256:034d4560ff3cc43e8aa37e188451b0440e3261d989bb8a42ceee865607715ecd"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 numpy = {version = ">=1.19.0,<3.0.0", markers = "python_version >= \"3.9\""}
@@ -274,7 +276,7 @@ files = [
     {file = "catalogue-2.0.10-py3-none-any.whl", hash = "sha256:58c2de0020aa90f4a2da7dfad161bf7b3b054c86a5f09fcedc0b2b740c109a9f"},
     {file = "catalogue-2.0.10.tar.gz", hash = "sha256:4f56daa940913d3f09d589c191c74e5a6d51762b3a9e37dd53b7437afd6cda15"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [[package]]
 name = "certifi"
@@ -595,7 +597,7 @@ files = [
     {file = "charset_normalizer-3.5.0-py3-none-any.whl", hash = "sha256:993dfcbe75a85a3784abb5084f2c41b915767c90546fcc92803cffa28611baea"},
     {file = "charset_normalizer-3.5.0.tar.gz", hash = "sha256:49bd5feb59b0bf3cbf6ebcf4352e371c95b9da9bacd4449f8b64d0ad2c10a26e"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"imagine-local\" or extra == \"viz\" or extra == \"viz3d\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\" or extra == \"imagine-local\" or extra == \"viz\" or extra == \"viz3d\""}
 
 [[package]]
 name = "click"
@@ -623,7 +625,7 @@ files = [
     {file = "cloudpathlib-0.24.0-py3-none-any.whl", hash = "sha256:b1c51e2d2ec7dc4fed6538991f4aea849d6cf11a7e6b9069f86e461aa1f9b5b4"},
     {file = "cloudpathlib-0.24.0.tar.gz", hash = "sha256:c521a984e77b47e656fe78e20a7e3e260e0ab45fc69e33ac01094227c979e34a"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.extras]
 all = ["cloudpathlib[azure]", "cloudpathlib[gs]", "cloudpathlib[s3]"]
@@ -642,7 +644,7 @@ files = [
     {file = "colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"},
     {file = "colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"},
 ]
-markers = {main = "platform_system == \"Windows\" or sys_platform == \"win32\" and (extra == \"diary\" or extra == \"all\" or extra == \"viz\")", dev = "platform_system == \"Windows\" or sys_platform == \"win32\""}
+markers = {main = "platform_system == \"Windows\" or sys_platform == \"win32\" and (extra == \"diary\" or extra == \"all\" or extra == \"agent\" or extra == \"viz\")", dev = "platform_system == \"Windows\" or sys_platform == \"win32\""}
 
 [[package]]
 name = "confection"
@@ -655,7 +657,7 @@ files = [
     {file = "confection-1.3.3-py3-none-any.whl", hash = "sha256:b9fef9ee84b237ef4611ec3eb5797b70e13063e6310ad9f15536373f5e313c82"},
     {file = "confection-1.3.3.tar.gz", hash = "sha256:f0f6810d567ff73993fe74d218ca5e1ffb6a44fb03f391257fc5d033546cbfaa"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [[package]]
 name = "connectome-kg"
@@ -782,11 +784,12 @@ version = "2.5.1"
 description = "Converts between Gregorian dates and other calendar systems"
 optional = false
 python-versions = "<4,>=3.7"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "convertdate-2.5.1-py3-none-any.whl", hash = "sha256:f78f2c06d27825e6926aa14b2824845b7aeacbfbe426e8097681f160b12bb724"},
     {file = "convertdate-2.5.1.tar.gz", hash = "sha256:8ade438cced7eae579e622f3f54354e52609840f597f7b09a16d7789a15d4e0a"},
 ]
+markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [package.dependencies]
 pymeeus = ">=0.3.13,<=1"
@@ -1235,7 +1238,7 @@ files = [
     {file = "cymem-2.0.13-cp39-cp39-win_arm64.whl", hash = "sha256:c3ff57aec4f264451739b18b7eab9d161d51af42b570ca0392fc051dcca28cb1"},
     {file = "cymem-2.0.13.tar.gz", hash = "sha256:1c91a92ae8c7104275ac26bd4d29b08ccd3e7faff5893d3858cb6fadf1bc1588"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [[package]]
 name = "defusedxml"
@@ -1271,14 +1274,14 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.101.0"
+version = "0.101.1"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "diary_kg-0.101.0-py3-none-any.whl", hash = "sha256:a9b411f7d89c8b28d47b6a857df93981e978261577f0c24d26cdcd5819df1275"},
-    {file = "diary_kg-0.101.0.tar.gz", hash = "sha256:cd3cd64b6f4ea6014bf0ff86665b34305c6aa4b3711f655bdf596ccdbcdd794c"},
+    {file = "diary_kg-0.101.1-py3-none-any.whl", hash = "sha256:e489c95101ecd93f12c5e9c4a38cc05b091b1fd3b5ea348a0d30b34b8ee6766e"},
+    {file = "diary_kg-0.101.1.tar.gz", hash = "sha256:64cf0283cf79cc0914c38e8763f690d3a49abda649dcae881fa298140586448e"},
 ]
 markers = {main = "extra == \"diary\" or extra == \"all\""}
 
@@ -1551,11 +1554,12 @@ version = "0.5.5"
 description = "GEDCOM tools for Python"
 optional = false
 python-versions = ">=3.11.0"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "ged4py-0.5.5-py3-none-any.whl", hash = "sha256:e64f694a5e935609cff8ce1f08e19c7f847cb19e29802781a3f84d6d600cf51e"},
     {file = "ged4py-0.5.5.tar.gz", hash = "sha256:8c8a98e940e4fe64e8b7f26a698aa16d49c5d84401fcdcdf21600da2b614af69"},
 ]
+markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [package.dependencies]
 ansel = "*"
@@ -1570,11 +1574,12 @@ version = "0.7.0"
 description = "KGModule for genealogical knowledge graphs built from GEDCOM files"
 optional = false
 python-versions = "<3.14,>=3.12"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "genealogy_kg-0.7.0-py3-none-any.whl", hash = "sha256:5687f27be22c4d21cbef48247b3a6b2d0739d70639daea67e0d10b23d4eb76b8"},
     {file = "genealogy_kg-0.7.0.tar.gz", hash = "sha256:14f25ce6ff5116c0bcaff3ee0447ea743eafe2b4a6558844e69c3a132489352e"},
 ]
+markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
@@ -2179,14 +2184,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.32.0"
+version = "0.33.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.32.0-py3-none-any.whl", hash = "sha256:bfdf44b3d381f34da7252886ad491bb09917ce0f1d9d42b655b97ad05d954c7d"},
-    {file = "kgmodule_utils-0.32.0.tar.gz", hash = "sha256:df18c0b974c5471efea5cf28c0271c9059e0d4bd9d58fcde94197ceb9a0df032"},
+    {file = "kgmodule_utils-0.33.0-py3-none-any.whl", hash = "sha256:1553e61ab16153a8129e6a4a5103ec9102ca5fdee2085f6010b3f1c389edd81f"},
+    {file = "kgmodule_utils-0.33.0.tar.gz", hash = "sha256:c7a0f2404607cdfc4cfa0bf428c00609bef9845b9d1a071520bc628c9cf1b242"},
 ]
 
 [package.dependencies]
@@ -3152,7 +3157,7 @@ files = [
     {file = "murmurhash-1.0.15-cp39-cp39-win_arm64.whl", hash = "sha256:a32054edb567417ac81f7172b7dd7731846f25c63084edeb20545fa7abc849d7"},
     {file = "murmurhash-1.0.15.tar.gz", hash = "sha256:58e2b27b7847f9e2a6edf10b47a8c8dd70a4705f45dccb7bf76aeadacf56ba01"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [[package]]
 name = "narwhals"
@@ -3757,6 +3762,7 @@ files = [
     {file = "pandas-3.0.5-cp314-cp314t-win_arm64.whl", hash = "sha256:3c5015fd1730fbf883647e88068176c839c102cea883ba1769a6f4593bfc1f8c"},
     {file = "pandas-3.0.5.tar.gz", hash = "sha256:dca3734d6ab7c906e6730f0788b0a1dbb9f2467731f9711f77995c8e9d62d712"},
 ]
+markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\" or extra == \"connectome\" or extra == \"viz\""}
 
 [package.dependencies]
 numpy = {version = ">=1.26.0", markers = "python_version < \"3.14\""}
@@ -4221,7 +4227,7 @@ files = [
     {file = "preshed-3.0.13-cp39-cp39-win_arm64.whl", hash = "sha256:3e3528f6628329349e281b607aad746ae3c06c15ba59fd5b6599c7c2fd77911b"},
     {file = "preshed-3.0.13.tar.gz", hash = "sha256:d75f718bbfd97e992f7827e0fa7faf6a91bdd9c922d5baa4b50d62731396cb89"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 cymem = ">=2.0.2,<2.1.0"
@@ -4685,10 +4691,11 @@ version = "0.5.12"
 description = "Python implementation of Jean Meeus astronomical routines"
 optional = false
 python-versions = "*"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "PyMeeus-0.5.12.tar.gz", hash = "sha256:548f7186bd8b96cbc069cf649a8e8e377dce49ac74486709849fe63a99cad684"},
 ]
+markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [[package]]
 name = "pymupdf"
@@ -4876,6 +4883,7 @@ files = [
     {file = "python-dateutil-2.9.0.post0.tar.gz", hash = "sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3"},
     {file = "python_dateutil-2.9.0.post0-py2.py3-none-any.whl", hash = "sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"},
 ]
+markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\" or extra == \"connectome\" or extra == \"viz\" or extra == \"imagine-local\" or extra == \"viz3d\""}
 
 [package.dependencies]
 six = ">=1.5"
@@ -5277,7 +5285,7 @@ files = [
     {file = "requests-2.34.2-py3-none-any.whl", hash = "sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"},
     {file = "requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"imagine-local\" or extra == \"viz\" or extra == \"viz3d\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\" or extra == \"imagine-local\" or extra == \"viz\" or extra == \"viz3d\""}
 
 [package.dependencies]
 certifi = ">=2023.5.7"
@@ -5792,6 +5800,7 @@ files = [
     {file = "six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"},
     {file = "six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"},
 ]
+markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\" or extra == \"connectome\" or extra == \"viz\" or extra == \"imagine-local\" or extra == \"viz3d\""}
 
 [[package]]
 name = "smart-open"
@@ -5804,7 +5813,7 @@ files = [
     {file = "smart_open-8.0.1-py3-none-any.whl", hash = "sha256:3e97f90e92a952cb57863dfe132082c400a52eeeb27c067692fb51dbcc5b0089"},
     {file = "smart_open-8.0.1.tar.gz", hash = "sha256:18b1c4496003c6902be17c15f032b5c319f307c89c6ae9e6b028b508bed8b2cf"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 wrapt = "*"
@@ -5885,7 +5894,7 @@ files = [
     {file = "spacy-3.8.15-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:e1aaf79b42c0e8c5dd4801b474c22a61fc68edb347fd3a6e09d5cba7e1aed5db"},
     {file = "spacy-3.8.15-cp313-cp313-win_amd64.whl", hash = "sha256:aaa70356876c152f0235ff5bc4869f7a45133392ff73aa881113376f7eec0caa"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 catalogue = ">=2.0.6,<2.1.0"
@@ -5947,7 +5956,7 @@ files = [
     {file = "spacy-legacy-3.0.12.tar.gz", hash = "sha256:b37d6e0c9b6e1d7ca1cf5bc7152ab64a4c4671f59c85adaf7a3fcb870357a774"},
     {file = "spacy_legacy-3.0.12-py2.py3-none-any.whl", hash = "sha256:476e3bd0d05f8c339ed60f40986c07387c0a71479245d6d0f4298dbd52cda55f"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [[package]]
 name = "spacy-loggers"
@@ -5960,7 +5969,7 @@ files = [
     {file = "spacy-loggers-1.0.5.tar.gz", hash = "sha256:d60b0bdbf915a60e516cc2e653baeff946f0cfc461b452d11a4d5458c6fe5f24"},
     {file = "spacy_loggers-1.0.5-py3-none-any.whl", hash = "sha256:196284c9c446cc0cdb944005384270d775fdeaf4f494d8e269466cfa497ef645"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [[package]]
 name = "sqlite-vec"
@@ -5976,7 +5985,6 @@ files = [
     {file = "sqlite_vec-0.1.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.manylinux1_x86_64.whl", hash = "sha256:1515727990b49e79bcaf75fdee2ffc7d461f8b66905013231251f1c8938e7786"},
     {file = "sqlite_vec-0.1.9-py3-none-win_amd64.whl", hash = "sha256:4a28dc12fa4b53d7b1dced22da2488fade444e96b5d16fd2d698cd670675cf32"},
 ]
-markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\" or extra == \"filetree\""}
 
 [[package]]
 name = "srsly"
@@ -6044,7 +6052,7 @@ files = [
     {file = "srsly-2.5.3-cp39-cp39-win_arm64.whl", hash = "sha256:2f76a2507cc2debf0aeb31120c8d04d752eb0ca8bd84599a62461796a3c0f71f"},
     {file = "srsly-2.5.3.tar.gz", hash = "sha256:08f98dbecbff3a31466c4ae7c833131f59d3655a0ad8ac749e6e2c149e2b0680"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 catalogue = ">=2.0.3,<2.1.0"
@@ -6160,11 +6168,12 @@ version = "0.5.1"
 description = "Knowledge graph for Swift codebases -- AST extraction, hybrid semantic+structural search"
 optional = false
 python-versions = "<3.14,>=3.12"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "swift_kg-0.5.1-py3-none-any.whl", hash = "sha256:0249b6f31b8e80c1659acab0dc9b8e9ff7211316bbf27dc068ce5b42cd6e0de4"},
     {file = "swift_kg-0.5.1.tar.gz", hash = "sha256:8bf1ab5306db4ee81e741fa9574ad6104b9261a213c9e2d5af2a1ee05e40117d"},
 ]
+markers = {main = "extra == \"swift\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
@@ -6257,7 +6266,7 @@ files = [
     {file = "thinc-8.3.13-cp314-cp314-win_arm64.whl", hash = "sha256:11754fada9ad5ba2e02d5f3f234f940e24015b82333db58372f4a6aedad9b43f"},
     {file = "thinc-8.3.13.tar.gz", hash = "sha256:68e658549fc1eb3ff92aed5147fcbb9c15d6e9cc0e623b4d0998d16522ffb4f9"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 blis = ">=1.3.0,<1.4.0"
@@ -6706,7 +6715,7 @@ version = "0.26.0"
 description = "Python bindings to the Tree-sitter parsing library"
 optional = false
 python-versions = ">=3.10"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "tree_sitter-0.26.0-cp310-cp310-macosx_10_9_x86_64.whl", hash = "sha256:ff527388df14cb5009f9274faf78cc69a7393ae6acf3b04784b8acca249519c5"},
     {file = "tree_sitter-0.26.0-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:7bcbadfa614326debef581957d5c780a9d7f66065c13deea61aa21d1dd36263f"},
@@ -6750,6 +6759,7 @@ files = [
     {file = "tree_sitter-0.26.0-cp314-cp314-win_arm64.whl", hash = "sha256:823251c4b6725a7c03ed497a339135ede7ae4bdde75bb8be7ef5e305aeb4ff52"},
     {file = "tree_sitter-0.26.0.tar.gz", hash = "sha256:b40c219edccc4564530c96f8f1556f6202b37cda964d1cbd7bd2b7e68b40a245"},
 ]
+markers = {main = "extra == \"swift\" or extra == \"all\" or extra == \"typescript\""}
 
 [package.extras]
 docs = ["sphinx (>=8.2,<9.0)", "sphinx-book-theme"]
@@ -6761,7 +6771,7 @@ version = "0.7.4"
 description = "Swift grammar for tree-sitter"
 optional = false
 python-versions = ">=3.8"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "tree_sitter_swift-0.7.4-cp38-abi3-macosx_10_9_x86_64.whl", hash = "sha256:e76bc562815bbeb4a6504a9fac6699ffc2b779ef55e12ea863f6a3f8fa0dfee6"},
     {file = "tree_sitter_swift-0.7.4-cp38-abi3-macosx_11_0_arm64.whl", hash = "sha256:62ce592607fa532687a2d4656a90db2f04cbc197e34077038bca2e47073b6db7"},
@@ -6773,6 +6783,7 @@ files = [
     {file = "tree_sitter_swift-0.7.4-cp38-abi3-win_arm64.whl", hash = "sha256:3d532f3f735e40c0cb84c101dcb43e04e25ab39e5bf6803ea2344a7e45b0cff3"},
     {file = "tree_sitter_swift-0.7.4.tar.gz", hash = "sha256:1676a8ee04442993b84c239291d5976b823d22d25b02cfc5161a1bd644b390f5"},
 ]
+markers = {main = "extra == \"swift\" or extra == \"all\""}
 
 [package.extras]
 core = ["tree-sitter (>=0.23,<1.0)"]
@@ -6783,7 +6794,7 @@ version = "0.23.2"
 description = "TypeScript and TSX grammars for tree-sitter"
 optional = false
 python-versions = ">=3.9"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "tree_sitter_typescript-0.23.2-cp39-abi3-macosx_10_9_x86_64.whl", hash = "sha256:3cd752d70d8e5371fdac6a9a4df9d8924b63b6998d268586f7d374c9fba2a478"},
     {file = "tree_sitter_typescript-0.23.2-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:c7cc1b0ff5d91bac863b0e38b1578d5505e718156c9db577c8baea2557f66de8"},
@@ -6794,6 +6805,7 @@ files = [
     {file = "tree_sitter_typescript-0.23.2-cp39-abi3-win_arm64.whl", hash = "sha256:05db58f70b95ef0ea126db5560f3775692f609589ed6f8dd0af84b7f19f1cbb7"},
     {file = "tree_sitter_typescript-0.23.2.tar.gz", hash = "sha256:7b167b5827c882261cb7a50dfa0fb567975f9b315e87ed87ad0a0a3aedb3834d"},
 ]
+markers = {main = "extra == \"typescript\" or extra == \"all\""}
 
 [package.extras]
 core = ["tree-sitter (>=0.23,<1.0)"]
@@ -6845,11 +6857,12 @@ version = "0.8.2"
 description = "Knowledge graph for TypeScript/JavaScript codebases — AST extraction, hybrid semantic+structural search"
 optional = false
 python-versions = "<3.14,>=3.12"
-groups = ["dev"]
+groups = ["main", "dev"]
 files = [
     {file = "tscode_kg-0.8.2-py3-none-any.whl", hash = "sha256:0dc44395d5b857762ab17e51eba442b25d4d8fbe1e31e010cbf6e15474ab7c39"},
     {file = "tscode_kg-0.8.2.tar.gz", hash = "sha256:7a395d299ced993641cab03b146168a1f42234e9e0210095e162dcb75572c8de"},
 ]
+markers = {main = "extra == \"typescript\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
@@ -6943,11 +6956,11 @@ description = "Provider of IANA time zone data"
 optional = false
 python-versions = ">=2"
 groups = ["main", "dev"]
-markers = "sys_platform == \"win32\" or sys_platform == \"emscripten\""
 files = [
     {file = "tzdata-2026.3-py2.py3-none-any.whl", hash = "sha256:dc096730c87af6cab1b171c9d532be840741ff5d459015e7f6947bd7d7e54931"},
     {file = "tzdata-2026.3.tar.gz", hash = "sha256:4a1518b8993086a7982523e071643f3c0e5f213e75b21318e78bcabfff9d1415"},
 ]
+markers = {main = "(sys_platform == \"win32\" or sys_platform == \"emscripten\") and (extra == \"kg\" or extra == \"all\" or extra == \"diary\" or extra == \"connectome\" or extra == \"viz\")", dev = "sys_platform == \"win32\" or sys_platform == \"emscripten\""}
 
 [[package]]
 name = "urllib3"
@@ -6960,7 +6973,7 @@ files = [
     {file = "urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"},
     {file = "urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"imagine-local\" or extra == \"viz\" or extra == \"viz3d\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\" or extra == \"imagine-local\" or extra == \"viz\" or extra == \"viz3d\""}
 
 [package.extras]
 brotli = ["brotli (>=1.2.0) ; platform_python_implementation == \"CPython\"", "brotlicffi (>=1.2.0.0) ; platform_python_implementation != \"CPython\""]
@@ -7092,7 +7105,7 @@ files = [
     {file = "wasabi-1.1.3-py3-none-any.whl", hash = "sha256:f76e16e8f7e79f8c4c8be49b4024ac725713ab10cd7f19350ad18a8e3f71728c"},
     {file = "wasabi-1.1.3.tar.gz", hash = "sha256:4bb3008f003809db0c3e28b4daf20906ea871a2bb43f9914197d540f4f2e0878"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 colorama = {version = ">=0.4.6", markers = "sys_platform == \"win32\" and python_version >= \"3.7\""}
@@ -7165,7 +7178,7 @@ files = [
     {file = "weasel-1.0.0-py3-none-any.whl", hash = "sha256:89518acee027f49d743126c3502d35e6dd14f5768be5c37c9af47c171b6005cc"},
     {file = "weasel-1.0.0.tar.gz", hash = "sha256:7b129b44c90cc543b760532974ca1e4eb30dad2aa2026f57bdce66354ae610fc"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.dependencies]
 cloudpathlib = ">=0.7.0"
@@ -7397,27 +7410,31 @@ files = [
     {file = "wrapt-2.3.0-py3-none-any.whl", hash = "sha256:d8c7ed08477429752b8c44991f40ad7838b18332a160698740a6bfbc10d998a2"},
     {file = "wrapt-2.3.0.tar.gz", hash = "sha256:681a2d0eefd721998f90642762b8e75c2159ec531b20ad5e437245ea7b06a107"},
 ]
-markers = {main = "extra == \"diary\" or extra == \"all\""}
+markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""}
 
 [package.extras]
 dev = ["pytest", "setuptools"]
 
 [extras]
-all = ["PyQt5", "anthropic", "connectome-kg", "diary-kg", "doc-kg", "firecrawl-anydoc", "ftree-kg", "httpx", "imagewright", "markdown", "memory-kg", "openai", "param", "pillow", "plotly", "pycode-kg", "pymupdf", "pyvis", "pyvista", "pyvistaqt", "streamlit", "trame-vtk", "vault-kg"]
+agent = ["agent-kg"]
+all = ["PyQt5", "agent-kg", "anthropic", "connectome-kg", "diary-kg", "doc-kg", "firecrawl-anydoc", "ftree-kg", "genealogy-kg", "httpx", "imagewright", "markdown", "memory-kg", "openai", "pandas", "param", "pillow", "plotly", "pycode-kg", "pymupdf", "pyvis", "pyvista", "pyvistaqt", "streamlit", "swift-kg", "trame-vtk", "tscode-kg", "vault-kg"]
 connectome = ["connectome-kg"]
 diary = ["diary-kg"]
 filetree = ["ftree-kg"]
+genealogy = ["genealogy-kg"]
 imagine = ["imagewright", "kgmodule-utils"]
 imagine-local = ["imagewright", "mflux"]
 ingest = ["kgmodule-utils"]
 kg = ["doc-kg", "memory-kg", "pycode-kg"]
 qt = ["PyQt5"]
+swift = ["swift-kg"]
+typescript = ["tscode-kg"]
 vault = ["vault-kg"]
-viz = ["plotly", "pyvis", "streamlit"]
+viz = ["pandas", "plotly", "pyvis", "streamlit"]
 viz2d = ["PyQt5"]
 viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "972b2eeb544358c67c0678b8ff7df140fe1295152ed2d3271d3fa675872ace2e"
+content-hash = "959b35f77eb13e2400e406791b77d965d7d91f0cb182782873f535d7dcb15968"

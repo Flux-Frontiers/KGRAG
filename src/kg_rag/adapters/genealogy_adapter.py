@@ -56,11 +56,12 @@ class GenealogyKGAdapter(KGAdapter):
 
     @staticmethod
     def _score(node: dict[str, Any]) -> float:
-        # kg_utils.pipeline nests the rank score under "relevance", not at
-        # the node's top level -- see ftree_adapter.py's node_id/score/
-        # snippets fields, which assume the pre-refactor flat shape and are
-        # confirmed stale against the current kg_utils.pipeline.KGModule API.
-        return float(node.get("relevance", {}).get("score", 0.0))
+        # Raw cosine similarity, as the code and connectome adapters use.
+        # kg_utils.pipeline also reports a reranked "score" under
+        # "relevance", but it is normalised so every query's top hit reads
+        # 1.0, which made semantic_floor a no-op here.
+        relevance = node.get("relevance") or {}
+        return float(relevance.get("semantic", relevance.get("score", 0.0)))
 
     def query(
         self,
