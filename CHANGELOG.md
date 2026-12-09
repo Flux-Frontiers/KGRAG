@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-09
+
 ### Added
 
 - **A KG that cannot answer now says so.** A stub kind, or a built KG whose
@@ -63,6 +65,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   backed adapter does. Before, a diary KG registered with its store outside
   `<repo>/.diarykg/` could not be queried. An entry without paths keeps the
   default layout.
+- **INSTALLATION.md installs `kg-rag`.** Its pip, uv and Poetry examples
+  named the package `kgrag`, which is not what PyPI publishes.
 
 ## [0.21.0] - 2026-11-25
 
