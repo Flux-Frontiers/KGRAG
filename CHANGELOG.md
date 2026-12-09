@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A KG that cannot answer now says so.** A stub kind, or a built KG whose
+  backing package is missing, returns no results and no error.
+  `kgrag register`, `register --auto-register`, `import` and `init` now warn
+  when they register one. `kgrag list` marks it with `!` and gives the
+  reason. `kgrag health` reports it as a critical `unservable` issue. A
+  backed kind that is not built yet draws no warning.
+
+### Removed
+
+- **`KGKind.IA` and its stub adapter.** `ia_kg` is archived, and Internet
+  Archive books are `gutenberg` KGs served by the GutenbergKG adapter. A
+  registry row of kind `ia` is skipped with a warning, as for any kind this
+  version does not know.
+
 ### Fixed
 
 - **The diary adapter opens the store the registry names.** It now passes

@@ -33,6 +33,7 @@ from pathlib import Path
 import click
 from rich.console import Console
 
+from kg_rag.adapters import unservable_reason
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import registry_option
 from kg_rag.primitives import KGEntry, KGKind
@@ -297,3 +298,5 @@ def import_corpus(
         f"[green]Registered[/green] [bold]{corpus_name}[/bold] ({kind}) — "
         f"use [bold]kgrag info {corpus_name}[/bold] to inspect."
     )
+    if reason := unservable_reason(entry):
+        console.print(f"[yellow]Warning[/yellow]: {reason}")

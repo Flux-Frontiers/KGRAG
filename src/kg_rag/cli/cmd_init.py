@@ -23,6 +23,7 @@ from rich import box
 from rich.console import Console
 from rich.table import Table
 
+from kg_rag.adapters import unservable_reason
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import registry_option
 from kg_rag.config import read_pyproject_version
@@ -193,6 +194,8 @@ def init(repo_path, wipe, name_prefix, layers, corpus_name, registry):
             reg.register(entry)
 
         console.print(f"[green]Registered[/green] [bold]{name}[/bold]")
+        if reason := unservable_reason(entry):
+            console.print(f"[yellow]Warning[/yellow]: {reason}")
         results.append({"kind": kind, "name": name, "status": "ok", "entry": entry})
 
     # Summary

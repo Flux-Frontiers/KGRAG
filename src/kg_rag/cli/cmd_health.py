@@ -33,6 +33,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
+from kg_rag.adapters import unservable_reason
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import registry_option
 from kg_rag.corpus_registry import CorpusRegistry
@@ -183,6 +184,20 @@ def _check_kgs(entries: list, issues: list[HealthIssue]) -> None:
                 )
             )
             continue  # further checks pointless without the repo
+
+        # --- no adapter that can answer (stub kind, or package missing) ---
+        if reason := unservable_reason(e):
+            issues.append(
+                HealthIssue(
+                    severity="critical",
+                    check="unservable",
+                    target=e.name,
+                    message=reason,
+                    fix_cmd=None,
+                    auto_fixable=False,
+                )
+            )
+            continue  # build checks are moot while nothing can read the store
 
         # --- index not built ---
         if not e.is_built:
@@ -404,6 +419,7 @@ def health(do_fix: bool, output_json: bool, registry: str | None) -> None:
     Inspects all registered KGs and corpora for common issues:
 
     \b
+      • KGs no adapter can serve (a stub kind, or its package missing)
       • unbuilt indices
       • repo paths that no longer exist on disk
       • SQLite / vector-store paths registered but files missing

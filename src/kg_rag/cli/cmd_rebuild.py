@@ -48,7 +48,6 @@ _BUILDERS: dict[KGKind, tuple[str, str | None]] = {
 _SKIP_REASONS: dict[KGKind, str] = {
     KGKind.AGENT: "conversation memory; the store is its own source",
     KGKind.GUTENBERG: "static corpus; rebuild with gutenkg ingest",
-    KGKind.IA: "static corpus; rebuild with gutenkg",
     KGKind.CONNECTOME: "needs the Codex data folder; rebuild with connkg build",
 }
 

@@ -16,6 +16,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from kg_rag.adapters import unservable_reason
 from kg_rag.adapters.base import stat_totals
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import _KIND_CHOICES, kind_option, registry_option
@@ -37,7 +38,6 @@ _KG_MARKERS: dict[str, str] = {
     ".legalkg": "legal",
     ".personkg": "person",
     ".gutenbergkg": "gutenberg",
-    ".iakg": "ia",
     ".agentkg": "agent",
     ".filetreekg": "filetree",
     ".genealogykg": "genealogy",
@@ -164,6 +164,8 @@ def register(
     if entry.vectors_path:
         console.print(f"  Vectors : {entry.vectors_path}")
     console.print(f"  venv    : {entry.venv_path}")
+    if reason := unservable_reason(entry):
+        console.print(f"[yellow]Warning[/yellow]: {reason}")
 
 
 @cli.command("unregister")
@@ -209,10 +211,11 @@ def list_kgs(kind, registry):
     table.add_column("Repo Path")
     table.add_column("Tags")
 
+    unservable = {e.name: reason for e in entries if (reason := unservable_reason(e))}
     for e in entries:
         built = "[green]yes[/green]" if e.is_built else "[dim]-[/dim]"
         table.add_row(
-            e.name,
+            f"{e.name} [red]![/red]" if e.name in unservable else e.name,
             e.kind.value,
             built,
             e.version,
@@ -227,6 +230,10 @@ def list_kgs(kind, registry):
         + f"  |  Built: {stats.built}"
         + f"  |  Registry: {stats.registry_path}[/dim]"
     )
+    if unservable:
+        console.print(f"\n[red]![/red] {len(unservable)} cannot answer queries:")
+        for name, reason in unservable.items():
+            console.print(f"  [bold]{name}[/bold]: {reason}")
 
 
 @cli.command("info")
@@ -583,5 +590,7 @@ def scan(root_path, auto_register, registry):
                 )
                 reg.register(entry)
                 console.print(f"[green]Registered[/green] [bold]{name}[/bold]")
+                if reason := unservable_reason(entry):
+                    console.print(f"  [yellow]Warning[/yellow]: {reason}")
     else:
         console.print("\nRun with [bold]--auto-register[/bold] to register all discovered KGs.")
