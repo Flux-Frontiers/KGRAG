@@ -81,22 +81,27 @@ virtualenv, not as a global CLI tool.
 ### pip
 
 ```bash
-pip install kgrag
-pip install 'kgrag[all]'          # include all adaptor extras
+pip install kg-rag
+pip install 'kg-rag[all]'          # include all adaptor extras
 ```
+
+The package is `kg-rag`; the command it installs is `kgrag`. Each KG kind has
+its own extra (`diary`, `filetree`, `connectome`, `vault`, `genealogy`,
+`agent`, `swift`, `typescript`), listed in the README's install section;
+`all` includes every one of them.
 
 ### uv (project dependency)
 
 ```bash
-uv add kgrag
-uv add 'kgrag[all]'
+uv add kg-rag
+uv add 'kg-rag[all]'
 ```
 
 ### Poetry
 
 ```bash
-poetry add kgrag
-poetry add 'kgrag[all]'
+poetry add kg-rag
+poetry add 'kg-rag[all]'
 ```
 
 ### From source (development)
