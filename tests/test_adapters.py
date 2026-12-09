@@ -435,7 +435,7 @@ class TestOtherAdaptersLoadRealClass:
     def test_diary_adapter_builds_real_diarykg(self, tmp_path):
         from diary_kg.kg import DiaryKG
 
-        entry = _entry(tmp_path, KGKind.DIARY, with_sqlite=True)
+        entry = self._entry_with_vectors(tmp_path, KGKind.DIARY)
         entry.metadata["source_file"] = "pepys.txt"
         adapter = DiaryKGAdapter(entry)
         adapter._load()
@@ -443,6 +443,8 @@ class TestOtherAdaptersLoadRealClass:
         kg = adapter._kg
         assert isinstance(kg, DiaryKG)
         assert Path(kg.root).resolve() == entry.repo_path.resolve()
+        assert Path(kg.db_path).resolve() == entry.sqlite_path.resolve()
+        assert Path(kg.vectors_path).resolve() == entry.vectors_path.resolve()
 
     def test_ftree_adapter_builds_real_filetreekg(self, tmp_path):
         from ftree_kg import FileTreeKG
@@ -2172,26 +2174,22 @@ class TestDiaryKGAdapterLoad:
         entry = _entry(tmp_path, KGKind.DIARY)
         entry.metadata["source_file"] = "1893-04-12.txt"
 
-        mock_diarykg_cls = MagicMock()
-        mock_kg_module = MagicMock(DiaryKG=mock_diarykg_cls)
-
         adapter = DiaryKGAdapter(entry)
-        with patch.dict("sys.modules", {"diary_kg": MagicMock(), "diary_kg.kg": mock_kg_module}):
-            adapter._load()
+        adapter._load()
 
-        mock_diarykg_cls.assert_called_once_with(entry.repo_path, source_file="1893-04-12.txt")
-        assert adapter._kg is mock_diarykg_cls.return_value
+        assert adapter._kg.source_file == "1893-04-12.txt"
 
-    def test_load_defaults_source_file_to_none(self, tmp_path):
+    def test_load_without_paths_keeps_default_layout(self, tmp_path):
         entry = _entry(tmp_path, KGKind.DIARY)
-        mock_diarykg_cls = MagicMock()
-        mock_kg_module = MagicMock(DiaryKG=mock_diarykg_cls)
 
         adapter = DiaryKGAdapter(entry)
-        with patch.dict("sys.modules", {"diary_kg": MagicMock(), "diary_kg.kg": mock_kg_module}):
-            adapter._load()
+        adapter._load()
 
-        mock_diarykg_cls.assert_called_once_with(entry.repo_path, source_file=None)
+        kg = adapter._kg
+        assert kg.source_file is None
+        store = entry.repo_path.resolve() / ".diarykg"
+        assert kg.db_path == store / "graph.sqlite"
+        assert kg.vectors_path == store / "vectors.sqlite"
 
 
 class TestDiaryKGAdapterIsAvailable:
