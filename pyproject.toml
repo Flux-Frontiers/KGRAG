@@ -128,14 +128,17 @@ dependencies = [
     # and the adapters read every module's stats() in the fleet stats shape.
     # 0.30.2: before it, the omlx synthesis backend sent OPENAI_API_KEY to
     # the oMLX server whenever VLLM_API_KEY was unset.
-    "kgmodule-utils[mcp]>=0.30.2",
+    # [semantic] brings sentence-transformers, torch and transformers: the
+    # embedder kgrag shares across KGs is kg_utils.embedder's.
+    "kgmodule-utils[mcp,semantic]>=0.33.0",
     "numpy>=1.24.0",
-    "pandas>=2.0.0",
     "rich>=14.3.3,<15",
-    "safetensors>=0.5.0",
+    # Capped below 6 here: the SDK's [semantic] does not cap it, and a fresh
+    # install would otherwise resolve 6.x, which the fleet has not adopted.
     "sentence-transformers>=5.2.0,<6",
+    # Declared only so [tool.poetry.dependencies] can route Linux installs to
+    # the CPU wheel index below; the stack itself comes from [semantic].
     "torch>=2.5.1",
-    "transformers>=5.5.0,<6",
 ]
 
 [project.optional-dependencies]
@@ -164,16 +167,16 @@ dependencies = [
 # structurally impossible, not just untested.
 kg = [
     "doc-kg>=0.30.0",
-    "memory-kg>=0.13.0",
-    "pycode-kg>=0.29.3",
+    "memory-kg>=0.13.1",
+    "pycode-kg>=0.30.0",
 ]
 diary = [
     # 0.98.0: DiaryKG gained close()/__enter__/__exit__. kg_rag's own adapter
     # holds a DiaryKG for its lifetime with no way to release it before this.
-    "diary-kg>=0.101.0",
+    "diary-kg>=0.101.1",
 ]
 filetree = [
-    "ftree-kg>=0.18.1",
+    "ftree-kg>=0.19.0",
 ]
 connectome = [
     # 0.3.1: the first release on PyPI. It carries 0.3.0's two changes the
@@ -187,6 +190,21 @@ vault = [
     # shape, so VaultKGAdapter rides CodeModuleKGAdapter.
     "vault-kg>=0.6.1",
 ]
+# One extra per backed kind, so a KG of that kind can answer once registered.
+# metabo has none: metabo-kg is not on PyPI, and a published wheel cannot
+# declare a git dependency.
+genealogy = [
+    "genealogy-kg>=0.7.0",
+]
+agent = [
+    "agent-kg>=0.16.0",
+]
+swift = [
+    "swift-kg>=0.5.1",
+]
+typescript = [
+    "tscode-kg>=0.8.2",
+]
 # Multi-format document ingestion: `kgrag ingest`. Takes the converters from
 # kgmodule-utils' own [ingest] extra (pymupdf4llm for PDF, anydoc for Word /
 # PowerPoint / Excel / OpenDocument / RTF / EPUB / CSV) rather than naming
@@ -197,7 +215,7 @@ vault = [
 # the floor because 0.27.0's [ingest] declared pymupdf4llm>=1.28.2, which
 # now resolves to the empty pymupdf4llm 2.0 placeholder (no PDF code).
 ingest = [
-    "kgmodule-utils[ingest]>=0.30.2",
+    "kgmodule-utils[ingest]>=0.33.0",
 ]
 # Image generation: `kgrag imagine` and the kg_imagine MCP tool. imagewright
 # is the image client (a server over HTTP, or OpenAI); kgmodule-utils'
@@ -207,7 +225,7 @@ ingest = [
 # both new there.
 imagine = [
     "imagewright>=0.2.0",
-    "kgmodule-utils[synthesis]>=0.31.0",
+    "kgmodule-utils[synthesis]>=0.33.0",
 ]
 # FLUX.2 Klein in the calling process, with no image server (Apple Silicon).
 # mflux is named directly: listing imagewright[flux] here beside the plain
@@ -219,6 +237,8 @@ imagine-local = [
     "mflux>=0.24.0",
 ]
 viz = [
+    # pandas: the Streamlit app's registry table.
+    "pandas>=2.0.0",
     "plotly>=5.14.0",
     "pyvis>=0.3.2",
     "streamlit>=1.35.0",
@@ -259,12 +279,16 @@ viz3d = [
 # dependencies ... Different requirements found" and resolves by restarting the
 # whole lock with an override -- pathologically slow once a few packages do it.
 all = [
+    "agent-kg>=0.16.0",
     "connectome-kg>=0.10.1",
-    "diary-kg>=0.101.0",
+    "diary-kg>=0.101.1",
     "doc-kg>=0.30.0",
-    "ftree-kg>=0.18.1",
-    "memory-kg>=0.13.0",
-    "pycode-kg>=0.29.3",
+    "ftree-kg>=0.19.0",
+    "genealogy-kg>=0.7.0",
+    "memory-kg>=0.13.1",
+    "pycode-kg>=0.30.0",
+    "swift-kg>=0.5.1",
+    "tscode-kg>=0.8.2",
     "vault-kg>=0.6.1",
     # [ingest]'s converters, named directly: re-listing kgmodule-utils[ingest]
     # here beside the core kgmodule-utils makes poetry's solver fail
@@ -281,6 +305,7 @@ all = [
     "httpx>=0.27.0",
     "openai>=1.30.0",
     "pillow>=13.0.0",
+    "pandas>=2.0.0",
     "plotly>=5.14.0",
     "pyvis>=0.3.2",
     "streamlit>=1.35.0",
@@ -386,21 +411,21 @@ pip-audit = "^2.10.0"
 # Kept in step with the extras' floors above -- a dev-dep floor lagging
 # behind them would test against an older real class than the one the extras
 # actually ship, defeating the point of installing the real class at all.
-pycode-kg = ">=0.29.3"
+pycode-kg = ">=0.30.0"
 doc-kg = ">=0.30.0"
-memory-kg = ">=0.13.0"
-diary-kg = ">=0.101.0"
-ftree-kg = ">=0.18.1"
+memory-kg = ">=0.13.1"
+diary-kg = ">=0.101.1"
+ftree-kg = ">=0.19.0"
 connectome-kg = ">=0.10.1"
 vault-kg = ">=0.6.1"
 # No extra declares these four, so there is no floor to keep in step with;
 # each is floored at the release its adapter test was first run against.
 # agent-kg 0.15.0: stores may now hold session, prompt and event nodes, and
 # older releases raise on a node kind they do not know.
-agent-kg = ">=0.15.0"
-genealogy-kg = ">=0.6.0"
+agent-kg = ">=0.16.0"
+genealogy-kg = ">=0.7.0"
 swift-kg = ">=0.5.1"
-tscode-kg = ">=0.8.1"
+tscode-kg = ">=0.8.2"
 # metabo-kg is not on PyPI. A git dependency is fine in this group: dev
 # dependencies never reach the wheel's metadata. Pinned to a tag so the lock
 # is reproducible; move it when Metabo_kg releases. Relock with

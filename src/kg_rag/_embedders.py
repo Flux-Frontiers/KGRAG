@@ -5,6 +5,11 @@ Extracted from embed.py so that model_coordinator.py can import
 SentenceTransformerEmbedder without creating a circular dependency
 (embed ↔ model_coordinator).
 
+``SentenceTransformerEmbedder`` is ``kg_utils.embedder``'s, re-exported: the
+vectors a KG is built with and the query vectors kgrag embeds come from the
+same class. The name stays importable here for callers that used kgrag's own
+copy (gutenberg-kg 1.44.0 and earlier).
+
 Do not import from kg_rag.embed or kg_rag.model_coordinator here.
 
 Author: Eric G. Suchanek, PhD
@@ -15,6 +20,10 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
+
+from kg_utils.embedder import SentenceTransformerEmbedder
+
+__all__ = ["Embedder", "LlamaCppEmbedder", "SentenceTransformerEmbedder"]
 
 
 @runtime_checkable
@@ -114,52 +123,3 @@ class LlamaCppEmbedder:
 
     def __repr__(self) -> str:
         return f"LlamaCppEmbedder(model={self._model_path.name!r}, dim={self.dim})"
-
-
-class SentenceTransformerEmbedder:
-    """Thin shim around sentence-transformers for back-compat.
-
-    Use this only when torch IS available and preferred. On ARM or Pi,
-    use LlamaCppEmbedder instead.
-
-    :param model_name: HuggingFace model name or local path,
-        e.g. ``'BAAI/bge-small-en-v1.5'``.
-    """
-
-    def __init__(self, model_name: str) -> None:
-        try:
-            from sentence_transformers import (  # pylint: disable=import-outside-toplevel
-                SentenceTransformer,
-            )
-        except ImportError as exc:
-            raise ImportError(
-                "sentence-transformers is not installed. "
-                "Install with: pip install sentence-transformers  "
-                "or switch to embed_backend='llama'."
-            ) from exc
-        self._model = SentenceTransformer(model_name)
-        get_dim = getattr(self._model, "get_embedding_dimension", None) or getattr(
-            self._model, "get_sentence_embedding_dimension", None
-        )
-        if get_dim is None:
-            raise AttributeError("SentenceTransformer has no get_embedding_dimension method")
-        self.dim: int = get_dim()
-
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        """Embed a batch of strings.
-
-        :param texts: List of strings to embed.
-        :return: List of float32 vectors.
-        """
-        return self._model.encode(texts, convert_to_numpy=True, show_progress_bar=False).tolist()
-
-    def embed_query(self, text: str) -> list[float]:
-        """Embed a single query string.
-
-        :param text: Query string to embed.
-        :return: Dense float32 vector as a plain Python list.
-        """
-        return self._model.encode(text, convert_to_numpy=True, show_progress_bar=False).tolist()
-
-    def __repr__(self) -> str:
-        return f"SentenceTransformerEmbedder(model={self._model!r}, dim={self.dim})"
