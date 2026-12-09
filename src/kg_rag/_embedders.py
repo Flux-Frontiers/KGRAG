@@ -1,14 +1,9 @@
 """
 _embedders.py — concrete Embedder implementations for KGRAG.
 
-Extracted from embed.py so that model_coordinator.py can import
-SentenceTransformerEmbedder without creating a circular dependency
-(embed ↔ model_coordinator).
-
-``SentenceTransformerEmbedder`` is ``kg_utils.embedder``'s, re-exported: the
-vectors a KG is built with and the query vectors kgrag embeds come from the
-same class. The name stays importable here for callers that used kgrag's own
-copy (gutenberg-kg 1.44.0 and earlier).
+Holds the ``Embedder`` protocol and ``LlamaCppEmbedder``. The
+sentence-transformers embedder is ``kg_utils.embedder``'s; import it from
+there (or from ``kg_rag.embed``).
 
 Do not import from kg_rag.embed or kg_rag.model_coordinator here.
 
@@ -21,9 +16,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from kg_utils.embedder import SentenceTransformerEmbedder
-
-__all__ = ["Embedder", "LlamaCppEmbedder", "SentenceTransformerEmbedder"]
+__all__ = ["Embedder", "LlamaCppEmbedder"]
 
 
 @runtime_checkable
