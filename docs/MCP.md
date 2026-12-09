@@ -217,7 +217,7 @@ Use `pack` for broad context gathering, then switch to `pack` on the `pycodekg` 
 
 All tools that accept a `kind` filter or `kinds` array support:
 
-`code` · `doc` · `meta` · `diary` · `agent` · `filetree` · `memory` · `gutenberg` · `ia` · `verse` · `disulfide` · `pdbfile` · `legal` · `person`
+`code` · `doc` · `meta` · `diary` · `agent` · `filetree` · `memory` · `gutenberg` · `verse` · `disulfide` · `pdbfile` · `legal` · `person`
 
 ---
 

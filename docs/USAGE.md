@@ -282,7 +282,7 @@ in `docs/`. Each builder is found on `PATH` first, then in the nearest
 report:
 
 - `agent`: conversation memory; the store is its own source.
-- `gutenberg` and `ia`: static corpora; rebuild them with `gutenkg`.
+- `gutenberg`: static corpus; rebuild it with `gutenkg`.
 - `connectome`: needs the Codex data folder; rebuild with `connkg build`.
 
 A KG whose folder no longer exists is skipped too, and so is every KG named
@@ -393,17 +393,22 @@ kgrag init
 
 ## Stubbed KG Types — What to Expect
 
-When a KG is registered with a stubbed kind:
+When a KG is registered with a stubbed kind (`verse`, `disulfide`,
+`pdbfile`, `legal`, `person`) whose package is not installed:
 
-- `kgrag list` — shows the entry normally
+- `kgrag register` — registers it and prints a warning that it cannot answer
+- `kgrag list` — marks the entry with `!` and lists the reason under the table
+- `kgrag health` — reports it as a critical `unservable` issue
 - `kgrag info NAME` — shows full metadata
 - `kgrag query` / `kgrag pack` — returns **0 results** (no error)
 - `kgrag analyze` — reports `status: unavailable`
-- `kgrag corpus query` / `kgrag corpus person query` — silently skips the stub KG
+- `kgrag corpus query` / `kgrag corpus person query` — skips the stub KG
+
+The same warnings appear for a built KG of a backed kind whose package is
+missing, for example a `diary` KG when the `diary` extra is not installed.
 
 This allows you to register future KG instances now and start building corpora.
-Results will appear automatically once the backing library (`diary_kg`,
-`legal_kg`, etc.) is installed.
+Results will appear once the backing library (`legal_kg`, etc.) is installed.
 
 ---
 

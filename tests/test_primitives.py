@@ -34,7 +34,6 @@ class TestKGKind:
         assert KGKind.META.value == "meta"
         assert KGKind.MEMORY.value == "memory"
         assert KGKind.GUTENBERG.value == "gutenberg"
-        assert KGKind.IA.value == "ia"
 
     def test_from_str_valid(self):
         assert KGKind.from_str("code") == KGKind.CODE
@@ -42,14 +41,12 @@ class TestKGKind:
         assert KGKind.from_str("meta") == KGKind.META
         assert KGKind.from_str("memory") == KGKind.MEMORY
         assert KGKind.from_str("gutenberg") == KGKind.GUTENBERG
-        assert KGKind.from_str("ia") == KGKind.IA
 
     def test_from_str_case_insensitive(self):
         assert KGKind.from_str("CODE") == KGKind.CODE
         assert KGKind.from_str("Doc") == KGKind.DOC
         assert KGKind.from_str("META") == KGKind.META
         assert KGKind.from_str("GUTENBERG") == KGKind.GUTENBERG
-        assert KGKind.from_str("IA") == KGKind.IA
 
     def test_from_str_invalid(self):
         with pytest.raises(ValueError, match="Unknown KG kind"):

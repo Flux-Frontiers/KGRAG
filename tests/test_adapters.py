@@ -41,7 +41,6 @@ from kg_rag.adapters.dockg_adapter import DocKGAdapter
 from kg_rag.adapters.ftree_adapter import FTreeKGAdapter
 from kg_rag.adapters.genealogy_adapter import GenealogyKGAdapter
 from kg_rag.adapters.gutenberg_adapter import GutenbergKGAdapter
-from kg_rag.adapters.ia_adapter import IABookKGAdapter
 from kg_rag.adapters.memory_adapter import MemoryKGAdapter
 from kg_rag.adapters.metakg_adapter import MetaKGAdapter
 from kg_rag.adapters.person_adapter import PersonKGAdapter
@@ -787,11 +786,6 @@ class TestMakeAdapterNewKinds:
         adapter = make_adapter(entry)
         assert isinstance(adapter, GutenbergKGAdapter)
 
-    def test_ia_kind_returns_ia_adapter(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)
-        adapter = make_adapter(entry)
-        assert isinstance(adapter, IABookKGAdapter)
-
 
 # ---------------------------------------------------------------------------
 # MemoryKGAdapter
@@ -1087,48 +1081,6 @@ class TestGutenbergKGAdapterStub:
     def test_analyze_reports_unavailable(self, tmp_path):
         entry = _entry(tmp_path, KGKind.GUTENBERG)
         adapter = GutenbergKGAdapter(entry)
-        report = adapter.analyze()
-        assert "unavailable" in report.lower()
-
-
-# ---------------------------------------------------------------------------
-# IABookKGAdapter (stub)
-# ---------------------------------------------------------------------------
-
-
-class TestIABookKGAdapterStub:
-    def test_unavailable_when_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)
-        with patch.dict("sys.modules", {"ia_kg": None}):
-            adapter = IABookKGAdapter(entry)
-            assert adapter.is_available() is False
-
-    def test_unavailable_when_not_built(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)  # no sqlite
-        mock_pkg = MagicMock()
-        with patch.dict("sys.modules", {"ia_kg": mock_pkg}):
-            adapter = IABookKGAdapter(entry)
-            assert adapter.is_available() is False
-
-    def test_query_returns_empty(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)
-        adapter = IABookKGAdapter(entry)
-        assert adapter.query("any") == []
-
-    def test_pack_returns_empty(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)
-        adapter = IABookKGAdapter(entry)
-        assert adapter.pack("any") == []
-
-    def test_stats_reports_unavailable(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)
-        adapter = IABookKGAdapter(entry)
-        s = adapter.stats()
-        assert s.get("available") is False or s.get("status") == "unavailable"
-
-    def test_analyze_reports_unavailable(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.IA)
-        adapter = IABookKGAdapter(entry)
         report = adapter.analyze()
         assert "unavailable" in report.lower()
 
@@ -2823,7 +2775,7 @@ class TestGutenbergKGAdapterSnapshots:
 # ---------------------------------------------------------------------------
 # StubKGAdapter -- shared base for domain adapters whose backing library is
 # not yet installed/released (PersonKG, VerseKG, LegalKG, DisulfideKG,
-# PDBFileKG, IABookKG). PersonKGAdapter is used below as a concrete stand-in
+# PDBFileKG). PersonKGAdapter is used below as a concrete stand-in
 # since it adds nothing over the base beyond _pkg_name/_kind, exactly like
 # its siblings -- see the module docstring.
 # ---------------------------------------------------------------------------

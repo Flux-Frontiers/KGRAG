@@ -44,7 +44,6 @@ _KG_KIND_COLOR: dict[str, str] = {
     "doc": "#27AE60",  # green
     "meta": "#8E44AD",  # purple
     "gutenberg": "#8B4513",  # saddle brown
-    "ia": "#C0392B",  # red
     "diary": "#D4A017",  # amber
     "verse": "#C2185B",  # rose
     "memory": "#00838F",  # teal
@@ -66,7 +65,6 @@ _KG_KIND_ICON: dict[str, str] = {
     "doc": "📄",
     "meta": "🧬",
     "gutenberg": "📚",
-    "ia": "🏛️",
     "diary": "📔",
     "verse": "📜",
     "memory": "🧠",

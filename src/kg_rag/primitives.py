@@ -32,7 +32,6 @@ class KGKind(StrEnum):
     AGENT = "agent"
     FILETREE = "filetree"
     GUTENBERG = "gutenberg"
-    IA = "ia"
     GENEALOGY = "genealogy"
     CONNECTOME = "connectome"
     SWIFT = "swift"

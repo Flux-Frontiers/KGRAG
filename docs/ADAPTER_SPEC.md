@@ -608,7 +608,6 @@ class CrossSnippet:
 | GenealogyKG | `genealogy` | `genealogy-kg` | `GenealogyKG.analyze()` | ✅ Adapter ready |
 | SwiftKG | `swift` | `swift-kg` | `SwiftKG.analyze()` | ✅ Adapter ready |
 | TypeScriptKG | `typescript` | `tscode-kg` | `TypeScriptKG.analyze()` | ✅ Adapter ready |
-| IABookKG | `ia` | `ia-kg` (planned) | — | 🔲 Stub |
 | VerseKG | `verse` | `verse-kg` (planned) | — | 🔲 Stub |
 | LegalKG | `legal` | `legal-kg` (planned) | — | 🔲 Stub |
 | PersonKG | `person` | `person-kg` (planned) | — | 🔲 Stub |

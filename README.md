@@ -109,12 +109,16 @@ Earlier releases: [CHANGELOG.md](https://github.com/Flux-Frontiers/KGRAG/blob/ma
 
 | Kind | Backend | Description |
 |------|---------|-------------|
-| `ia` | IABookKG | Internet Archive book corpus -- public-domain books indexed by genre and topic |
 | `pdbfile` | -- | PDB structure files -- 3D atomic coordinates and protein metadata |
 | `disulfide` | -- | Disulfide bond data -- cysteine connectivity in protein structures |
 | `verse` | -- | Scripture/verse -- Book -> Chapter -> Verse hierarchy and cross-references |
 | `person` | -- | Personal knowledge -- biographical and relational graphs |
 | `legal` | -- | Legal corpus -- statutory codes and regulations *(TBD)* |
+
+A stub adapter answers nothing until its package exists. `kgrag register`
+warns when the kind it registers cannot answer queries, `kgrag list` marks
+the entry with `!`, and `kgrag health` reports it as `unservable`.
+Internet Archive books are `gutenberg` KGs, served by the GutenbergKG adapter.
 
 ### Corpus abstractions
 
@@ -360,7 +364,6 @@ It answers the fleet's five canonical tools (`stats`, `query`, `pack`, `get_node
 | [TypeScriptKG](https://github.com/Flux-Frontiers/tscode_kg) | Knowledge graph for TypeScript and JavaScript codebases |
 | [VaultKG](https://github.com/Flux-Frontiers/vault_kg) | Knowledge graph of an Obsidian-style Markdown vault |
 | [kgmodule-utils](https://github.com/Flux-Frontiers/KG_utils) | Shared SDK for the fleet: the `KGModule` base, MCP server base, ingestion and temporal helpers |
-| IABookKG *(coming soon)* | Internet Archive book corpus knowledge graph |
 
 ---
 
