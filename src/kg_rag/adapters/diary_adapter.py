@@ -38,7 +38,13 @@ class DiaryKGAdapter(KGAdapter):
                 "ensure the pepys packages are on sys.path or installed."
             ) from exc
         source_file = self.entry.metadata.get("source_file")
-        self._kg = DiaryKG(self.entry.repo_path, source_file=source_file)
+        entry = self.entry
+        self._kg = DiaryKG(
+            entry.repo_path,
+            source_file=source_file,
+            db_path=str(entry.sqlite_path) if entry.sqlite_path else None,
+            vectors_path=str(entry.vectors_path) if entry.vectors_path else None,
+        )
 
     def is_available(self) -> bool:
         """Return True if diary_kg is importable and the KG is built.

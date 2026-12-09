@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The diary adapter opens the store the registry names.** It now passes
+  the entry's `sqlite_path` and `vectors_path` to `DiaryKG`, as every other
+  backed adapter does. Before, a diary KG registered with its store outside
+  `<repo>/.diarykg/` could not be queried. An entry without paths keeps the
+  default layout.
+
 ## [0.21.0] - 2026-11-25
 
 ### Added
