@@ -16,7 +16,6 @@ Scaffold a complete KGModule package into a `<name>/` directory.
 - `<name>` — snake_case package name, e.g. `filetreekg`, `tskg`, `legalkg`
 - Derive `ClassName` = PascalCase, e.g. `FileTreeKG`
 - Derive `ExtractorName` = `<ClassName>Extractor`, e.g. `FileTreeKGExtractor`
-- Derive `AdapterName` = `<ClassName>Adapter`, e.g. `FileTreeKGAdapter`
 
 ## Step 1 — Ask four questions before writing
 
@@ -34,7 +33,6 @@ Use answers to fill in stubs with real content rather than generic TODOs.
 ├── __init__.py
 ├── extractor.py
 ├── module.py
-├── adapter.py
 └── tests/
     ├── __init__.py
     ├── test_extractor.py
@@ -45,7 +43,6 @@ Read templates from `assets/` and substitute:
 - `{{name}}` → snake_case name
 - `{{ClassName}}` → PascalCase KG class
 - `{{ExtractorName}}` → extractor class
-- `{{AdapterName}}` → adapter class
 - `{{node_kinds}}` → list from user answer
 - `{{edge_kinds}}` → list from user answer
 - `{{kg_kind}}` → `"code"` / `"doc"` / `"meta"`
@@ -54,13 +51,15 @@ Read templates from `assets/` and substitute:
 
 | Pattern | Rule |
 |---------|------|
-| Lazy init | `if self._kg is not None: return` |
-| `is_available()` | import guard + `self.entry.is_built`, never raise |
-| `query/pack/stats/analyze` | never raise — return `[]` or error Markdown |
-| `stats()` | must include `"kind"` key |
 | `node_id` | `'<kind>:<source_path>:<qualname>'` |
 | `analyze()` | Markdown, first line `# <Name> Analysis` |
 | `extract()` | yields `NodeSpec` and `EdgeSpec` in any order |
+
+The package ships no KGRAG adapter. kgrag federates every `KGModule`
+through its own `ModuleKGAdapter`; a new kind needs only a four-attribute
+subclass in kgrag (see kgrag's `docs/KGMODULE.md`, "KGRAG Integration").
+A package-owned adapter would make the KG depend on kg-rag and freeze
+kgrag's contract on the day it was copied.
 
 ## Step 3 — Add CLI Integration (Optional but recommended)
 
@@ -176,7 +175,6 @@ Add example config to `pyproject.toml`:
 
 - `assets/extractor.py.tpl` — KGExtractor subclass
 - `assets/module.py.tpl` — KGModule subclass
-- `assets/adapter.py.tpl` — KGAdapter shim
 - `assets/init.py.tpl` — package `__init__`
 - `assets/test_extractor.py.tpl` — extractor tests
 - `assets/test_query.py.tpl` — query/pack tests
