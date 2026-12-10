@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   diary and agent hits and pack text are unchanged, with and without a
   scope, `min_score`, `semantic_floor` or the shared embedder. What changes
   is listed below.
+- **Filetree, diary and agent KGs use the shared embedder.** kgrag hands
+  every KG the one embedder it holds, but these three never read it and
+  each loaded a model of its own (filetree on every query). The adapter
+  now passes the embedder to the KG's constructor, as the contract names
+  it, and all three embed with it. Results are unchanged. PyCodeKG,
+  SwiftKG, TypeScriptKG and GenealogyKG get it as before, until their
+  constructors take it.
 - **Memory hits are scored by cosine similarity,** like every other kind's.
   They were scored by rank (1.0 for the first hit, whatever its relevance),
   which put memory hits ahead of better hits from other KGs in a federated

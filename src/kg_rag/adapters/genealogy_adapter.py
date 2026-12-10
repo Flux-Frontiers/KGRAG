@@ -31,6 +31,7 @@ class GenealogyKGAdapter(ModuleKGAdapter):
     module_name = "genealogy_kg"
     class_name = "GenealogyKG"
     dist_name = "genealogy-kg"
+    embedder_in_constructor = False
 
     def stats(self) -> dict[str, Any]:
         """Standard envelope plus person and family counts.

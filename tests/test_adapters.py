@@ -1281,6 +1281,7 @@ class TestConnectomeKGAdapterLoad:
             str(entry.repo_path),
             db_path=str(entry.sqlite_path),
             vectors_path=str(entry.vectors_path),
+            embedder=None,
         )
 
 

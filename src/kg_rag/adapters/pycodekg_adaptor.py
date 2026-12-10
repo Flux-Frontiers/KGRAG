@@ -21,3 +21,4 @@ class CodeKGAdapter(ModuleKGAdapter):
     module_name = "pycode_kg"
     class_name = "PyCodeKG"
     dist_name = "pycode-kg"
+    embedder_in_constructor = False

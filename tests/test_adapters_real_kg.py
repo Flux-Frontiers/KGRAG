@@ -512,23 +512,39 @@ class TestDocBehindTheSharedAdapter:
 
 
 class TestTheSharedEmbedderIsTheOneCalled:
-    """Doc, gutenberg and memory KGs embed a query with the embedder kgrag hands them.
+    """Every kind embeds a query with the embedder kgrag hands it, and loads no model.
 
     Results cannot show this, because the shared model is each KG's own
     default: a KG that ignored the embedder and loaded its own would answer
-    the same, once per KG. So count the calls.
+    the same, once per KG. So count the calls, and refuse every model load.
+    PyCodeKG and GenealogyKG stand for the kinds whose constructors do not
+    take the embedder yet.
     """
 
-    def _calls_for(self, entry: KGEntry, counting) -> tuple[int, int]:
+    @pytest.fixture(autouse=True)
+    def _no_second_model(self, counting, tmp_path, monkeypatch):
+        def refuse(*_args, **_kwargs):
+            raise AssertionError("a KG loaded a model of its own")
+
+        monkeypatch.setattr("kg_utils.embedder.load_sentence_transformer", refuse)
+        monkeypatch.setattr("agent_kg.store._load_sentence_transformer", refuse)
+        monkeypatch.setenv("AGENTKG_PROFILE_ROOT", str(tmp_path / "profiles"))
+
+    def _uses(self, entry: KGEntry, counting, q: str) -> bool:
+        """Whether a query and a pack through the adapter each call the shared embedder."""
         adapter = make_adapter(entry, embedder=counting)
         start = type(counting).calls
-        assert adapter.query("songs of the humpback", k=2)
+        assert adapter.query(q, k=2)
         queried = type(counting).calls
-        assert adapter.pack("songs of the humpback", k=2)
-        return queried - start, type(counting).calls - queried
+        assert adapter.pack(q, k=2)
+        return queried > start and type(counting).calls > queried
+
+    def _registered(self, reg_path: Path, name: str) -> KGEntry:
+        with KGRegistry(db_path=reg_path) as reg:
+            return reg.get(name)
 
     def test_memory(self, memory_kg, counting):
-        assert self._calls_for(memory_kg, counting) == (1, 1)
+        assert self._uses(memory_kg, counting, "songs of the humpback")
 
     @pytest.mark.parametrize("kind", [KGKind.DOC, KGKind.GUTENBERG])
     def test_doc_and_gutenberg(self, shelved_doc_kg, counting, kind):
@@ -536,4 +552,22 @@ class TestTheSharedEmbedderIsTheOneCalled:
         entry = _entry(
             "shelves", kind, shelved_doc_kg, store / "graph.sqlite", store / "vectors.sqlite"
         )
-        assert self._calls_for(entry, counting) == (1, 1)
+        assert self._uses(entry, counting, "songs of the humpback")
+
+    def test_filetree(self, file_tree, counting):
+        assert self._uses(file_tree, counting, "harbor map")
+
+    def test_diary(self, diary_kg, counting):
+        assert self._uses(diary_kg, counting, "the navy office")
+
+    def test_agent(self, agent_kg, counting):
+        entry = self._registered(agent_kg, "chat")
+        assert self._uses(entry, counting, "database migration")
+
+    def test_code(self, code_kg, counting):
+        entry = self._registered(code_kg, "retry")
+        assert self._uses(entry, counting, "retry a failed request")
+
+    def test_genealogy(self, genealogy_kg, counting):
+        _, entry = genealogy_kg
+        assert self._uses(entry, counting, "John Hartwell")

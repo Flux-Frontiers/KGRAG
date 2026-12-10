@@ -1,9 +1,10 @@
 """_module_adapter.py -- shared KGAdapter for every KG that keeps the contract.
 
 ``kg_utils.contract`` is the contract. A KG takes its root as the first
-positional argument with ``db_path`` / ``vectors_path``, its ``query`` and
-``pack`` take ``min_score`` and ``context``, and they return nodes of one
-shape: score under ``relevance``, source text under ``snippet``. Every
+positional argument with ``db_path`` / ``vectors_path`` and the embedder to
+use, its ``query`` and ``pack`` take ``min_score`` and ``context``, and they
+return nodes of one shape: score under ``relevance``, source text under
+``snippet``. Every
 ``kg_utils.pipeline.KGModule`` keeps it (PyCodeKG, SwiftKG, TypeScriptKG,
 VaultKG, ConnectomeKG, GenealogyKG), and so do FileTreeKG, DiaryKG, MemoryKG,
 AgentKG and DocKG. Their adapters differ only in which package they import
@@ -67,6 +68,10 @@ class ModuleKGAdapter(KGAdapter):
     module_name: ClassVar[str]
     class_name: ClassVar[str]
     dist_name: ClassVar[str]
+    #: False for a KG whose constructor does not take ``embedder`` yet
+    #: (PyCodeKG, SwiftKG, TypeScriptKG, GenealogyKG, until their next
+    #: releases). Such a KG is a ``KGModule``, which reads ``_embedder``.
+    embedder_in_constructor: ClassVar[bool] = True
 
     def __init__(self, entry: KGEntry, embedder=None) -> None:
         super().__init__(entry, embedder=embedder)
@@ -81,10 +86,13 @@ class ModuleKGAdapter(KGAdapter):
             raise ImportError(
                 f"{self.dist_name} is not installed. Install it with: pip install {self.dist_name}"
             ) from exc
-        self._kg = getattr(module, self.class_name)(str(self.entry.repo_path), **self._kg_kwargs())
-        if self._embedder is not None:
-            # Inject before KGModule.index is first touched, so the lazy init
-            # in KGModule.embedder never fires and the shared backend is used.
+        kwargs = self._kg_kwargs()
+        if self.embedder_in_constructor:
+            kwargs["embedder"] = self._embedder
+        self._kg = getattr(module, self.class_name)(str(self.entry.repo_path), **kwargs)
+        if self._embedder is not None and not self.embedder_in_constructor:
+            # Set before KGModule.index is first touched, so the lazy init in
+            # KGModule.embedder never fires and the shared backend is used.
             self._kg._embedder = self._embedder
 
     def _kg_kwargs(self) -> dict[str, Any]:
