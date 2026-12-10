@@ -508,6 +508,15 @@ class TestOtherAdaptersLoadRealClass:
 
         assert isinstance(adapter._kg, AgentKG)
         assert (entry.repo_path / ".agentkg").is_dir()
+        assert "person='tester'" in repr(adapter._kg)
+        assert adapter._kg.session.id == "s1"
+
+    def test_agent_adapter_defaults_the_person(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("AGENTKG_PROFILE_ROOT", str(tmp_path / "profiles"))
+        adapter = AgentKGAdapter(_entry(tmp_path, KGKind.AGENT))
+        adapter._load()
+
+        assert "person='default'" in repr(adapter._kg)
 
     @pytest.mark.parametrize(
         ("adapter_cls", "kind", "module", "class_name"),
@@ -546,33 +555,6 @@ class TestDocKGAdapterIsAvailable:
         with patch.dict("sys.modules", {"doc_kg": mock_doc_kg}):
             adapter = DocKGAdapter(entry)
             assert adapter.is_available() is True
-
-
-class TestDocKGAdapterQuery:
-    def test_query_returns_cross_hits(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DOC, with_sqlite=True)
-
-        node = {
-            "id": "chunk:docs/foo.md:intro",
-            "name": "intro",
-            "kind": "chunk",
-            "title": "Overview section",
-            "text": "Overview section text",
-            "file_path": "docs/foo.md",
-            "relevance": {"score": 0.75},
-        }
-        mock_result = MagicMock()
-        mock_result.nodes = [node]
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = DocKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("overview", k=5)
-        assert len(hits) == 1
-        assert hits[0].kg_kind == KGKind.DOC
-        assert hits[0].score == 0.75
 
 
 # ---------------------------------------------------------------------------
@@ -637,72 +619,6 @@ class TestCodeKGAdapterAnalyze:
 
         report = adapter.analyze()
         assert "Analysis failed" in report
-
-
-class TestDocKGAdapterAnalyze:
-    def test_analyze_returns_markdown(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DOC, with_sqlite=True)
-
-        mock_analyzer_result = {
-            "timestamp": "2026-01-01T00:00:00+00:00",
-            "elapsed_seconds": 0.5,
-            "stats": {"total_nodes": 200, "total_edges": 1500},
-            "semantic_coverage": {
-                "topic_coverage": 0.95,
-                "entity_coverage": 0.70,
-                "keyword_coverage": 0.98,
-            },
-            "document_metrics": [
-                {
-                    "file_path": "docs/README.md",
-                    "chunks": 10,
-                    "sections": 5,
-                    "refs_out": 3,
-                    "semantic_links": 42,
-                }
-            ],
-            "hot_chunks": [],
-            "issues": ["Low entity coverage"],
-            "strengths": ["Strong topic coverage"],
-        }
-        mock_analyzer = MagicMock()
-        mock_analyzer.run_analysis.return_value = mock_analyzer_result
-
-        mock_kg = MagicMock()
-        adapter = DocKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        mock_doc_kg_module = MagicMock()
-        mock_analysis_module = MagicMock()
-        mock_analysis_module.DocKGAnalyzer = MagicMock(return_value=mock_analyzer)
-        with patch("kg_rag.adapters.dockg_adapter.DocKGAdapter._load"):
-            with patch.dict(
-                "sys.modules",
-                {
-                    "doc_kg": mock_doc_kg_module,
-                    "doc_kg.dockg_thorough_analysis": mock_analysis_module,
-                },
-            ):
-                report = adapter.analyze()
-
-        assert "# DocKG Analysis Report" in report
-        assert "200" in report  # total nodes
-        assert "95.0%" in report  # topic coverage
-        assert "Low entity coverage" in report
-        assert "Strong topic coverage" in report
-
-    def test_analyze_graceful_on_import_error(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DOC, with_sqlite=True)
-        mock_kg = MagicMock()
-        adapter = DocKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        with patch("kg_rag.adapters.dockg_adapter.DocKGAdapter._load"):
-            with patch.dict("sys.modules", {"doc_kg.dockg_thorough_analysis": None}):
-                report = adapter.analyze()
-
-        assert "# DocKG Analysis" in report
-        assert "failed" in report.lower() or "error" in report.lower()
 
 
 class TestMetaKGAdapterAnalyze:
@@ -814,164 +730,6 @@ class TestMemoryKGAdapterIsAvailable:
             assert adapter.is_available() is True
 
 
-class TestMemoryKGAdapterQuery:
-    def _make_node(
-        self,
-        id="chunk:docs/x.md:0",
-        kind="chunk",
-        title="Overview",
-        file_path="docs/x.md",
-        text="Some text",
-    ):
-        return {
-            "id": id,
-            "kind": kind,
-            "title": title,
-            "name": None,
-            "file_path": file_path,
-            "text": text,
-        }
-
-    def test_query_returns_cross_hits(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        mock_result = MagicMock()
-        mock_result.nodes = [self._make_node()]
-
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("test query", k=5)
-        assert len(hits) == 1
-        assert isinstance(hits[0], CrossHit)
-        assert hits[0].kg_kind == KGKind.MEMORY
-        assert hits[0].source_path == "docs/x.md"
-
-    def test_query_positional_scores_descend(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        nodes = [self._make_node(id=f"chunk:x.md:{i}") for i in range(5)]
-        mock_result = MagicMock()
-        mock_result.nodes = nodes
-
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q", k=5)
-        scores = [h.score for h in hits]
-        assert scores == sorted(scores, reverse=True)
-        assert scores[0] == 1.0
-        assert scores[-1] > 0.0
-
-    def test_query_respects_min_score(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        nodes = [self._make_node(id=f"chunk:x.md:{i}") for i in range(10)]
-        mock_result = MagicMock()
-        mock_result.nodes = nodes
-
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q", k=10, min_score=0.8)
-        assert all(h.score >= 0.8 for h in hits)
-
-    def test_query_semantic_floor_suppresses_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        mock_result = MagicMock()
-        mock_result.nodes = [self._make_node()]
-
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        # With 1 node, score is 1.0; floor of 1.1 should suppress
-        hits = adapter.query("q", k=5, semantic_floor=1.1)
-        assert hits == []
-
-    def test_query_uses_title_as_name(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        node = self._make_node(title="My Chapter", file_path="book/ch1.md")
-        mock_result = MagicMock()
-        mock_result.nodes = [node]
-
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q")
-        assert hits[0].name == "My Chapter"
-
-
-class TestMemoryKGAdapterPack:
-    def _make_node(
-        self,
-        id="chunk:docs/y.md:0",
-        file_path="docs/y.md",
-        excerpt="Excerpt text",
-        text="Full text",
-    ):
-        return {"id": id, "kind": "chunk", "file_path": file_path, "excerpt": excerpt, "text": text}
-
-    def test_pack_returns_cross_snippets(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        mock_pack = MagicMock()
-        mock_pack.nodes = [self._make_node()]
-
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = mock_pack
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("test query", k=5)
-        assert len(snippets) == 1
-        s = snippets[0]
-        assert isinstance(s, CrossSnippet)
-        assert s.kg_kind == KGKind.MEMORY
-        assert s.content == "Excerpt text"
-        assert s.source_path == "docs/y.md"
-
-    def test_pack_falls_back_to_text_when_no_excerpt(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        node = {"id": "x", "kind": "chunk", "file_path": "f.md", "text": "Fallback text"}
-        mock_pack = MagicMock()
-        mock_pack.nodes = [node]
-
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = mock_pack
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("q")
-        assert snippets[0].content == "Fallback text"
-
-    def test_pack_semantic_floor_suppresses_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        mock_pack = MagicMock()
-        mock_pack.nodes = [self._make_node()]
-
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = mock_pack
-
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("q", semantic_floor=1.1)
-        assert snippets == []
-
-
 class TestMemoryKGAdapterStats:
     def test_stats_maps_total_nodes_and_edges(self, tmp_path):
         entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
@@ -1005,28 +763,6 @@ class TestMemoryKGAdapterStats:
 
 
 class TestMemoryKGAdapterAnalyze:
-    def test_analyze_returns_markdown(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
-        mock_analyzer = MagicMock()
-        mock_analyzer.run_analysis.return_value = {"stats": {"total_nodes": 80, "total_edges": 200}}
-        mock_analyzer_cls = MagicMock(return_value=mock_analyzer)
-
-        mock_kg = MagicMock()
-        adapter = MemoryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        mock_analysis_module = MagicMock()
-        mock_analysis_module.MemoryKGAnalyzer = mock_analyzer_cls
-        with patch("kg_rag.adapters.memory_adapter.MemoryKGAdapter._load"):
-            with patch.dict(
-                "sys.modules",
-                {"memory_kg.memorykg_thorough_analysis": mock_analysis_module},
-            ):
-                report = adapter.analyze()
-
-        assert "# MemoryKG Analysis Report" in report
-        assert "80" in report
-
     def test_analyze_graceful_on_error(self, tmp_path):
         entry = _entry(tmp_path, KGKind.MEMORY, with_sqlite=True)
         mock_kg = MagicMock()
@@ -1052,11 +788,6 @@ class TestGutenbergKGAdapter:
     def test_is_a_dockg_adapter(self, tmp_path):
         assert isinstance(GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)), DocKGAdapter)
 
-    def test_unavailable_when_doc_kg_missing(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        with patch.dict("sys.modules", {"doc_kg": None}):
-            assert GutenbergKGAdapter(entry).is_available() is False
-
     def test_unavailable_when_not_built(self, tmp_path):
         assert GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)).is_available() is False
 
@@ -1077,10 +808,6 @@ class TestGutenbergKGAdapter:
             {"id": "chunk:a.md:0000", "kind": "chunk", "relevance": {"score": 0.7}}
         ]
         assert adapter.query("q")[0].kg_kind == KGKind.GUTENBERG
-
-    def test_analyze_failure_names_gutenberg(self, tmp_path):
-        report = GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)).analyze()
-        assert report.startswith("# GutenbergKG Analysis")
 
 
 # ---------------------------------------------------------------------------
@@ -1714,6 +1441,18 @@ _CODE_ADAPTERS = [
         ".genealogykg",
         id="genealogy",
     ),
+    # The five that are not KGModules keep the same contract (kg_utils.contract).
+    pytest.param(
+        FTreeKGAdapter, KGKind.FILETREE, "ftree_kg", "FileTreeKG", ".filetreekg", id="ftree"
+    ),
+    pytest.param(DiaryKGAdapter, KGKind.DIARY, "diary_kg.kg", "DiaryKG", ".diarykg", id="diary"),
+    pytest.param(
+        MemoryKGAdapter, KGKind.MEMORY, "memory_kg.kg", "MemoryKG", ".memorykg", id="memory"
+    ),
+    pytest.param(AgentKGAdapter, KGKind.AGENT, "agent_kg.graph", "AgentKG", ".agentkg", id="agent"),
+    # GutenbergKGAdapter is this one under another kind; TestGutenbergKGAdapter
+    # covers what differs.
+    pytest.param(DocKGAdapter, KGKind.DOC, "doc_kg.kg", "DocKG", ".dockg", id="doc"),
 ]
 _CODE_NODE = {
     "id": "meth:Source/Core/Request.swift:RequestDelegate.retryRequest",
@@ -1733,6 +1472,11 @@ _CODE_NODE = {
 
 @pytest.mark.parametrize(("cls", "kind", "module", "class_name", "store"), _CODE_ADAPTERS)
 class TestModuleKGAdapter:
+    @pytest.fixture(autouse=True)
+    def _profiles_out_of_home(self, tmp_path, monkeypatch):
+        """AgentKG keeps a user profile under the home directory unless told otherwise."""
+        monkeypatch.setenv("AGENTKG_PROFILE_ROOT", str(tmp_path / "profiles"))
+
     def test_unavailable_when_import_fails(self, tmp_path, cls, kind, module, class_name, store):
         entry = _entry(tmp_path, kind, with_sqlite=True)
         with patch.dict("sys.modules", {module: None}):
@@ -1813,88 +1557,6 @@ class TestModuleKGAdapter:
 
 
 # ---------------------------------------------------------------------------
-# FTreeKGAdapter
-# ---------------------------------------------------------------------------
-
-
-class TestFTreeKGAdapterFieldMapping:
-    """FileTreeKG.query()/pack() do NOT return the generic
-    kg_utils.pipeline.KGModule shape -- FileTreeKG overrides both methods
-    itself and deliberately keeps the older "node_id" / top-level "score" /
-    populated SnippetPack.snippets shape for backward compatibility (see
-    ftree_kg/module.py's own docstrings). Verified live against a real
-    FileTreeKG build, not assumed: node_id and score were already correct
-    here. What pack() was NOT doing was forwarding the metadata dict that
-    FileTreeKG.pack() puts on every snippet (query()'s CrossHit already got
-    it via node_metadata()) -- a time_range-scoped pack() call therefore saw
-    every FTreeKG snippet as undated. These tests pin the fix.
-    """
-
-    def test_query_passes_through_node_id_score_and_metadata(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.FILETREE, with_sqlite=True)
-        mock_kg = MagicMock()
-        mock_kg.query.return_value.nodes = [
-            {
-                "id": "file:readme.txt:readme.txt",
-                "node_id": "file:readme.txt:readme.txt",
-                "name": "readme.txt",
-                "kind": "file",
-                "docstring": "a readme",
-                "source_path": "readme.txt",
-                "score": 0.87,
-                "metadata": {"occurred_start": "2026-01-01T00:00:00+00:00"},
-            }
-        ]
-
-        adapter = FTreeKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("readme")
-        assert len(hits) == 1
-        assert hits[0].node_id == "file:readme.txt:readme.txt"
-        assert hits[0].score == 0.87
-        assert hits[0].metadata == {"occurred_start": "2026-01-01T00:00:00+00:00"}
-
-    def test_pack_carries_metadata_from_the_snippet_dict(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.FILETREE, with_sqlite=True)
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value.snippets = [
-            {
-                "node_id": "file:readme.txt:readme.txt",
-                "source_path": "readme.txt",
-                "content": "file: readme.txt\na readme",
-                "score": 0.87,
-                "kind": "file",
-                "name": "readme.txt",
-                "metadata": {"occurred_start": "2026-01-01T00:00:00+00:00"},
-            }
-        ]
-
-        adapter = FTreeKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("readme")
-        assert len(snippets) == 1
-        assert snippets[0].node_id == "file:readme.txt:readme.txt"
-        # This is the regression the fix pins: before it, metadata was
-        # dropped here even though FileTreeKG.pack() populates it.
-        assert snippets[0].metadata == {"occurred_start": "2026-01-01T00:00:00+00:00"}
-
-    def test_pack_omits_metadata_key_gracefully(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.FILETREE, with_sqlite=True)
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value.snippets = [
-            {"node_id": "n", "source_path": "p", "content": "c", "score": 0.5}
-        ]
-
-        adapter = FTreeKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("x")
-        assert snippets[0].metadata == {}
-
-
-# ---------------------------------------------------------------------------
 # AgentKGAdapter
 # ---------------------------------------------------------------------------
 
@@ -1913,40 +1575,6 @@ class TestAgentKGAdapterLoad:
         with patch.dict("sys.modules", {"agent_kg": None, "agent_kg.graph": None}):
             with pytest.raises(ImportError, match="agent-kg is not installed"):
                 adapter._load()
-
-    def test_load_constructs_agentkg_with_person_and_session(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        entry.metadata["person_id"] = "eric"
-        entry.metadata["session_id"] = "sess-1"
-
-        mock_agentkg_cls = MagicMock()
-        mock_graph_module = MagicMock(AgentKG=mock_agentkg_cls)
-
-        adapter = AgentKGAdapter(entry)
-        with patch.dict(
-            "sys.modules", {"agent_kg": MagicMock(), "agent_kg.graph": mock_graph_module}
-        ):
-            adapter._load()
-
-        mock_agentkg_cls.assert_called_once_with(
-            repo_path=entry.repo_path, person_id="eric", session_id="sess-1"
-        )
-        assert adapter._kg is mock_agentkg_cls.return_value
-
-    def test_load_defaults_person_id_and_session(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_agentkg_cls = MagicMock()
-        mock_graph_module = MagicMock(AgentKG=mock_agentkg_cls)
-
-        adapter = AgentKGAdapter(entry)
-        with patch.dict(
-            "sys.modules", {"agent_kg": MagicMock(), "agent_kg.graph": mock_graph_module}
-        ):
-            adapter._load()
-
-        mock_agentkg_cls.assert_called_once_with(
-            repo_path=entry.repo_path, person_id="default", session_id=None
-        )
 
 
 class TestAgentKGAdapterIsAvailable:
@@ -1976,98 +1604,6 @@ class TestAgentKGAdapterIsAvailable:
         with patch.dict("sys.modules", {"agent_kg": MagicMock()}):
             adapter = AgentKGAdapter(entry)
             assert adapter.is_available() is True
-
-
-class TestAgentKGAdapterQuery:
-    def test_query_returns_cross_hits(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.index.search.return_value = [
-            {
-                "node_id": "turn:1",
-                "label": "hello",
-                "kind": "turn",
-                "score": 0.8,
-                "text": "hello world",
-            },
-        ]
-
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("hi", k=5)
-        assert len(hits) == 1
-        hit = hits[0]
-        assert isinstance(hit, CrossHit)
-        assert hit.kg_kind == KGKind.AGENT
-        assert hit.node_id == "turn:1"
-        assert hit.name == "hello"
-        assert hit.score == 0.8
-        mock_kg.index.search.assert_called_once_with("hi", k=5)
-
-    def test_query_respects_min_score(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.index.search.return_value = [
-            {"node_id": "a", "label": "A", "score": 0.9, "text": "a"},
-            {"node_id": "b", "label": "B", "score": 0.1, "text": "b"},
-        ]
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q", min_score=0.5)
-        assert [h.node_id for h in hits] == ["a"]
-
-    def test_query_semantic_floor_discards_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.index.search.return_value = [
-            {"node_id": "a", "label": "A", "score": 0.2, "text": "a"},
-        ]
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.query("q", semantic_floor=0.5) == []
-
-    def test_query_uses_text_when_label_missing(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.index.search.return_value = [
-            {"node_id": "a", "score": 0.5, "text": "fallback text"},
-        ]
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q")
-        assert hits[0].name == "fallback text"
-
-
-class TestAgentKGAdapterPack:
-    def test_pack_returns_cross_snippets(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = [
-            {"node_id": "turn:1", "content": "hello there", "score": 0.6},
-        ]
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("hi", k=4)
-        assert len(snippets) == 1
-        s = snippets[0]
-        assert isinstance(s, CrossSnippet)
-        assert s.kg_kind == KGKind.AGENT
-        assert s.content == "hello there"
-        mock_kg.pack.assert_called_once_with("hi", k=4)
-
-    def test_pack_semantic_floor_discards_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = [{"node_id": "a", "content": "x", "score": 0.2}]
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.pack("q", semantic_floor=0.5) == []
 
 
 class TestAgentKGAdapterStats:
@@ -2217,12 +1753,6 @@ class TestDiaryKGAdapterLoad:
 
 
 class TestDiaryKGAdapterIsAvailable:
-    def test_unavailable_when_import_fails(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY, with_sqlite=True)
-        with patch.dict("sys.modules", {"diary_kg": None}):
-            adapter = DiaryKGAdapter(entry)
-            assert adapter.is_available() is False
-
     def test_available_when_built(self, tmp_path):
         entry = _entry(tmp_path, KGKind.DIARY, with_sqlite=True)
         with patch.dict("sys.modules", {"diary_kg": MagicMock()}):
@@ -2234,103 +1764,6 @@ class TestDiaryKGAdapterIsAvailable:
         with patch.dict("sys.modules", {"diary_kg": MagicMock()}):
             adapter = DiaryKGAdapter(entry)
             assert adapter.is_available() is False
-
-
-class TestDiaryKGAdapterQuery:
-    def test_query_returns_cross_hits(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = [
-            {
-                "node_id": "chunk:1893-04-12:0",
-                "timestamp": "1893-04-12",
-                "source_file": "1893-04-12.txt",
-                "score": 0.7,
-                "summary": "Went to the market.",
-                "metadata": {"occurred_start": "1893-04-12"},
-            }
-        ]
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("market", k=5)
-        assert len(hits) == 1
-        hit = hits[0]
-        assert isinstance(hit, CrossHit)
-        assert hit.kg_kind == KGKind.DIARY
-        assert hit.name == "1893-04-12"
-        assert hit.kind == "chunk"
-        assert hit.source_path == "1893-04-12.txt"
-        assert hit.metadata == {"occurred_start": "1893-04-12"}
-        mock_kg.query.assert_called_once_with("market", k=5)
-
-    def test_query_uses_source_file_when_no_timestamp(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = [
-            {"node_id": "a", "source_file": "diary.txt", "score": 0.5},
-        ]
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q")
-        assert hits[0].name == "diary.txt"
-
-    def test_query_respects_min_score(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = [
-            {"node_id": "a", "score": 0.9},
-            {"node_id": "b", "score": 0.1},
-        ]
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q", min_score=0.5)
-        assert [h.node_id for h in hits] == ["a"]
-
-    def test_query_semantic_floor_discards_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = [{"node_id": "a", "score": 0.2}]
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.query("q", semantic_floor=0.5) == []
-
-
-class TestDiaryKGAdapterPack:
-    def test_pack_returns_cross_snippets(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = [
-            {
-                "node_id": "a",
-                "source_file": "diary.txt",
-                "content": "Went to market.",
-                "score": 0.6,
-            },
-        ]
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("market", k=4)
-        assert len(snippets) == 1
-        s = snippets[0]
-        assert isinstance(s, CrossSnippet)
-        assert s.kg_kind == KGKind.DIARY
-        assert s.source_path == "diary.txt"
-        assert s.content == "Went to market."
-        mock_kg.pack.assert_called_once_with("market", k=4)
-
-    def test_pack_semantic_floor_discards_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = [{"node_id": "a", "content": "x", "score": 0.2}]
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.pack("q", semantic_floor=0.5) == []
 
 
 class TestDiaryKGAdapterStatsInfoAnalyze:
@@ -2365,35 +1798,12 @@ class TestDiaryKGAdapterStatsInfoAnalyze:
 
 
 class TestDiaryKGAdapterSnapshotMetrics:
-    def test_collect_snapshot_metrics(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.stats.return_value = {"node_count": 5, "edge_count": 9}
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter._collect_snapshot_metrics() == {"total_nodes": 5, "total_edges": 9}
-
     def test_collect_snapshot_metrics_graceful_on_error(self, tmp_path):
         entry = _entry(tmp_path, KGKind.DIARY)
         with patch.dict("sys.modules", {"diary_kg": None, "diary_kg.kg": None}):
             adapter = DiaryKGAdapter(entry)
             metrics = adapter._collect_snapshot_metrics()
         assert metrics == {}
-
-    def test_collect_snapshot_metrics_empty_when_stats_reports_an_error(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.DIARY)
-        mock_kg = MagicMock()
-        mock_kg.stats.return_value = {
-            "kind": "diary",
-            "nodes": {"total": 0, "by_kind": {}},
-            "edges": {"total": 0, "by_rel": {}},
-            "error": "no graph",
-        }
-        adapter = DiaryKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter._collect_snapshot_metrics() == {}
 
 
 # ---------------------------------------------------------------------------
@@ -2426,129 +1836,6 @@ class TestGutenbergKGAdapterLoad:
         first = adapter._kg
         adapter._load()
         assert adapter._kg is first
-
-
-class TestGutenbergKGAdapterIsAvailableImportError:
-    def test_unavailable_when_doc_kg_import_fails(self, tmp_path):
-        """The existing stub test patches the wrong module name (gutenberg_kg,
-        not doc_kg) -- is_available() actually gates on doc_kg. Pin the real
-        ImportError branch here.
-        """
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        with patch.dict("sys.modules", {"doc_kg": None}):
-            adapter = GutenbergKGAdapter(entry)
-            assert adapter.is_available() is False
-
-
-class TestGutenbergKGAdapterQuery:
-    def _make_node(self, id="chunk:x:0", name="ch1", score=0.8, kind="chunk", file_path="foo.md"):
-        return {
-            "id": id,
-            "name": name,
-            "kind": kind,
-            "text": "Some passage text",
-            "file_path": file_path,
-            "relevance": {"score": score},
-        }
-
-    def test_query_returns_cross_hits(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_result = MagicMock()
-        mock_result.nodes = [self._make_node()]
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("passage", k=5)
-        assert len(hits) == 1
-        hit = hits[0]
-        assert isinstance(hit, CrossHit)
-        assert hit.kg_kind == KGKind.GUTENBERG
-        assert hit.score == 0.8
-        assert hit.source_path == "foo.md"
-        mock_kg.query.assert_called_once_with("passage", k=5)
-
-    def test_query_respects_min_score(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_result = MagicMock()
-        mock_result.nodes = [
-            self._make_node(id="a", score=0.9),
-            self._make_node(id="b", score=0.1),
-        ]
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        hits = adapter.query("q", k=10, min_score=0.5)
-        assert [h.node_id for h in hits] == ["a"]
-
-    def test_query_semantic_floor_discards_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_result = MagicMock()
-        mock_result.nodes = [self._make_node(score=0.2)]
-        mock_kg = MagicMock()
-        mock_kg.query.return_value = mock_result
-
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.query("q", semantic_floor=0.5) == []
-
-
-class TestGutenbergKGAdapterPack:
-    def test_pack_returns_cross_snippets(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        node = {
-            "id": "chunk:x:0",
-            "file_path": "foo.md",
-            "excerpt": "Some excerpt",
-            "relevance": {"score": 0.7},
-        }
-        mock_pack = MagicMock()
-        mock_pack.nodes = [node]
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = mock_pack
-
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("q", k=4)
-        assert len(snippets) == 1
-        s = snippets[0]
-        assert isinstance(s, CrossSnippet)
-        assert s.kg_kind == KGKind.GUTENBERG
-        assert s.content == "Some excerpt"
-        assert s.score == 0.7
-        mock_kg.pack.assert_called_once_with("q", k=4)
-
-    def test_pack_skips_nodes_with_no_text(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_pack = MagicMock()
-        mock_pack.nodes = [{"id": "a", "file_path": "f.md", "relevance": {"score": 0.5}}]
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = mock_pack
-
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.pack("q") == []
-
-    def test_pack_semantic_floor_discards_all(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        node = {"id": "a", "file_path": "f.md", "excerpt": "x", "relevance": {"score": 0.2}}
-        mock_pack = MagicMock()
-        mock_pack.nodes = [node]
-        mock_kg = MagicMock()
-        mock_kg.pack.return_value = mock_pack
-
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.pack("q", semantic_floor=0.5) == []
 
 
 class TestGutenbergKGAdapterStats:
@@ -2585,97 +1872,6 @@ class TestGutenbergKGAdapterStats:
         assert stats["kind"] == "gutenberg"
         assert stats["available"] is True
         assert "error" in stats
-
-
-class TestGutenbergKGAdapterAnalyze:
-    def test_analyze_returns_markdown(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-
-        mock_analyzer_result = {
-            "stats": {"total_nodes": 200, "total_edges": 1500},
-            "semantic_coverage": {
-                "topic_coverage": 0.95,
-                "entity_coverage": 0.70,
-                "keyword_coverage": 0.98,
-            },
-            "document_metrics": [
-                {
-                    "file_path": "books/foo.md",
-                    "chunks": 10,
-                    "sections": 5,
-                    "refs_out": 3,
-                    "semantic_links": 42,
-                }
-            ],
-            "hot_chunks": [
-                {"id": "chunk:1", "file_path": "books/foo.md", "semantic_links": 9, "references": 2}
-            ],
-            "issues": ["Low entity coverage"],
-            "strengths": ["Strong topic coverage"],
-        }
-        mock_analyzer = MagicMock()
-        mock_analyzer.run_analysis.return_value = mock_analyzer_result
-
-        mock_kg = MagicMock()
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        mock_analysis_module = MagicMock()
-        mock_analysis_module.DocKGAnalyzer = MagicMock(return_value=mock_analyzer)
-        with patch("kg_rag.adapters.gutenberg_adapter.GutenbergKGAdapter._load"):
-            with patch.dict(
-                "sys.modules", {"doc_kg.dockg_thorough_analysis": mock_analysis_module}
-            ):
-                report = adapter.analyze()
-
-        assert "# GutenbergKG Analysis Report" in report
-        assert "200" in report
-        assert "95.0%" in report
-        assert "Low entity coverage" in report
-        assert "Strong topic coverage" in report
-        assert "chunk:1" in report
-
-    def test_analyze_graceful_on_error(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_kg = MagicMock()
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        with patch("kg_rag.adapters.gutenberg_adapter.GutenbergKGAdapter._load"):
-            with patch.dict("sys.modules", {"doc_kg.dockg_thorough_analysis": None}):
-                report = adapter.analyze()
-
-        assert "# GutenbergKG Analysis" in report
-        assert "failed" in report.lower() or "error" in report.lower()
-
-
-class TestGutenbergKGAdapterSnapshotMetrics:
-    def test_collect_snapshot_metrics(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_store = MagicMock()
-        mock_store.stats.return_value = {
-            "total_nodes": 200,
-            "total_edges": 1500,
-            "node_counts": {"chunk": 100},
-            "edge_counts": {"CONTAINS": 1500},
-        }
-        mock_kg = MagicMock()
-        mock_kg.store = mock_store
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        metrics = adapter._collect_snapshot_metrics()
-        assert metrics["total_nodes"] == 200
-        assert metrics["node_counts"] == {"chunk": 100}
-
-    def test_collect_snapshot_metrics_graceful_on_error(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
-        mock_kg = MagicMock()
-        mock_kg.store.stats.side_effect = RuntimeError("boom")
-        adapter = GutenbergKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter._collect_snapshot_metrics() == {}
 
 
 def _gutenberg_kg_sys_modules(corpus_module):

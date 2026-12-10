@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Filetree, diary, memory, agent and doc KGs use the shared adapter.**
+  FileTreeKG, DiaryKG, MemoryKG, AgentKG and DocKG now keep the same
+  contract as the `KGModule` KGs (`kg_utils.contract`), so their adapters
+  are thin subclasses of `ModuleKGAdapter` and gutenberg follows doc.
+  Compared with 0.23.0 on 21 registered stores, doc, gutenberg, filetree,
+  diary and agent hits and pack text are unchanged, with and without a
+  scope, `min_score`, `semantic_floor` or the shared embedder. What changes
+  is listed below.
+- **Memory hits are scored by cosine similarity,** like every other kind's.
+  They were scored by rank (1.0 for the first hit, whatever its relevance),
+  which put memory hits ahead of better hits from other KGs in a federated
+  query and made `min_score` and `semantic_floor` meaningless for them. A
+  memory pack no longer serves nodes that have no text.
+- **Agent hits and snippets, and diary snippets, carry their dates,** so a
+  `time_range` scope keeps the ones inside the range. Before, a time-scoped
+  query dropped every agent hit.
+- **The analysis report is each KG's own.** Doc and gutenberg reports open
+  with `# DocKG Analysis Report` and name the corpus path, not the registry
+  name.
+- Snapshot metrics of the filetree, diary, memory, doc and gutenberg kinds
+  now include `meaningful_nodes`, `node_counts` and `edge_counts`.
+- These kinds need the releases that keep the contract; an older KG does
+  not accept the arguments the shared adapter passes.
+
+### Fixed
+
+- Filetree and memory snapshots recorded zero nodes and edges, and the
+  memory analysis report said `n/a` for both.
+
 ## [0.23.0] - 2026-12-09
 
 ### Changed

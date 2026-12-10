@@ -170,7 +170,7 @@ Run a full analysis of this KG instance and return a **Markdown-formatted**
 report string. The report is adapter-specific in content but must:
 
 1. Begin with a level-1 heading: `# <KG Type> Analysis Report`
-2. Include the KG name and path for identification
+2. Name the corpus or repository it describes
 3. Include the key structural metrics (node count, edge count)
 4. Include domain-specific quality signals (coverage, centrality, issues, strengths)
 5. Be valid Markdown that can be written to a `.md` file or rendered in a browser
@@ -192,7 +192,7 @@ return f"# {KG_TYPE} Analysis\n\nAnalysis failed: {exc}\n"
 - Module coupling matrix
 - Key call chains
 
-**DocKGAdapter** — uses `doc_kg.dockg_thorough_analysis.DocKGAnalyzer` which produces:
+**DocKGAdapter** — delegates to `doc_kg.DocKG.analyze()`, which produces:
 - Baseline metrics (total nodes, total edges)
 - Semantic coverage: topic, entity, keyword coverage percentages
 - Per-document metrics table (chunks, sections, references, semantic links)
@@ -206,10 +206,9 @@ falls back to a stats-based summary. The fallback includes:
 - Node count and edge count (if the orchestrator exposes `stats()`)
 - A note directing implementors to add `MetaKGOrchestrator.analyze()`
 
-**GutenbergKGAdapter** — delegates to `doc_kg.dockg_thorough_analysis.DocKGAnalyzer`,
-identical in structure to `DocKGAdapter.analyze()`. The report header reads
-`# GutenbergKG Analysis Report` and the corpus path is the registered `repo_path`.
-Returns an unavailability notice (no exception raised) when `is_available()` is False.
+**GutenbergKGAdapter** — is the DocKG adapter under its own kind, so the report
+is DocKG's own (`# DocKG Analysis Report`) and its corpus path is the registered
+`repo_path`.
 
 **Future adapters** — the analyze report format is open. Implement what is
 meaningful for your domain. At minimum include the three required elements above.
@@ -421,7 +420,8 @@ query concern), but it is a **strong expectation** for production-grade adapters
 When building a new adapter (e.g., `TypeScriptKGAdapter`):
 
 - [ ] Create `src/kg_rag/adapters/<name>_adapter.py`
-- [ ] If the KG is a `kg_utils.pipeline.KGModule`, subclass `ModuleKGAdapter`
+- [ ] If the KG keeps the `kg_utils.contract` contract (every
+  `kg_utils.pipeline.KGModule` does), subclass `ModuleKGAdapter`
   (`_module_adapter.py`), set `kg_kind`, `module_name`, `class_name` and
   `dist_name`, and override only what the KG does differently
 - [ ] Otherwise subclass `KGAdapter`, implement all five abstract methods,
@@ -598,13 +598,13 @@ class CrossSnippet:
 | Module | Kind | Library | `analyze()` Source | Status |
 |--------|------|---------|-------------------|--------|
 | CodeKG-Python | `code` | `pycode-kg` | `CodeKG.analyze()` | ✅ Production |
-| DocKG | `doc` | `doc-kg` | `DocKGAnalyzer.run_analysis()` | ✅ Production |
+| DocKG | `doc` | `doc-kg` | `DocKG.analyze()` | ✅ Production |
 | MetaKG | `meta` | `metakg` | `MetaKGOrchestrator.analyze()` + fallback | ✅ Adapter ready |
-| DiaryKG | `diary` | `diary-kg` | `DiaryKG` stats summary | ✅ Adapter ready |
-| AgentKG | `agent` | `agent-kg` | `AgentKG` session report | ✅ Adapter ready |
-| MemoryKG | `memory` | `memory-kg` | `MemoryKG` stats summary | ✅ Adapter ready |
-| FTreeKG | `filetree` | `ftree-kg` | `FTreeKG` stats summary | ✅ Adapter ready |
-| GutenbergKG | `gutenberg` | `doc-kg` | `DocKGAnalyzer.run_analysis()` | ✅ Adapter ready |
+| DiaryKG | `diary` | `diary-kg` | `DiaryKG.analyze()` | ✅ Adapter ready |
+| AgentKG | `agent` | `agent-kg` | `AgentKG.analyze()` | ✅ Adapter ready |
+| MemoryKG | `memory` | `memory-kg` | `MemoryKG.analyze()` | ✅ Adapter ready |
+| FTreeKG | `filetree` | `ftree-kg` | `FileTreeKG.analyze()` | ✅ Adapter ready |
+| GutenbergKG | `gutenberg` | `doc-kg` | `DocKG.analyze()` | ✅ Adapter ready |
 | ConnectomeKG | `connectome` | `connectome-kg` | `ConnectomeKG.analyze()` | ✅ Adapter ready |
 | VaultKG | `vault` | `vault-kg` | `VaultKG.analyze()` | ✅ Adapter ready |
 | GenealogyKG | `genealogy` | `genealogy-kg` | `GenealogyKG.analyze()` | ✅ Adapter ready |

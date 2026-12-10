@@ -1,12 +1,14 @@
-"""_module_adapter.py -- shared KGAdapter for every ``KGModule``-based KG.
+"""_module_adapter.py -- shared KGAdapter for every KG that keeps the contract.
 
-PyCodeKG, SwiftKG, TypeScriptKG, VaultKG, ConnectomeKG and GenealogyKG all
-subclass ``kg_utils.pipeline.KGModule``. They take the root as their first
-positional argument with ``db_path`` / ``vectors_path`` (see
-``kg_utils.contract``) and return nodes of the same shape: score under
-``relevance``, source span under ``snippet``. Their adapters differ only in
-which package they import and which ``KGKind`` they report, so they are thin
-subclasses of this one, overriding a method only where the KG itself differs.
+``kg_utils.contract`` is the contract. A KG takes its root as the first
+positional argument with ``db_path`` / ``vectors_path``, its ``query`` and
+``pack`` take ``min_score`` and ``context``, and they return nodes of one
+shape: score under ``relevance``, source text under ``snippet``. Every
+``kg_utils.pipeline.KGModule`` keeps it (PyCodeKG, SwiftKG, TypeScriptKG,
+VaultKG, ConnectomeKG, GenealogyKG), and so do FileTreeKG, DiaryKG, MemoryKG,
+AgentKG and DocKG. Their adapters differ only in which package they import
+and which ``KGKind`` they report, so they are thin subclasses of this one,
+overriding a method only where the KG itself differs.
 
 Author: Eric G. Suchanek, PhD
 License: Elastic 2.0
@@ -35,12 +37,28 @@ def _semantic(node: dict[str, Any]) -> float:
     return float(relevance.get("semantic", relevance.get("score", 0.0)))
 
 
+def chunk_text(node: dict[str, Any]) -> str:
+    """Return a chunk node's whole text, or its title when it has none.
+
+    DocKG and MemoryKG give a node a 200-character ``docstring``; their
+    adapters have always served the whole text as the hit's summary.
+
+    :param node: A DocKG or MemoryKG result node.
+    :return: The summary text.
+    """
+    return node.get("text") or node.get("title") or ""
+
+
 class ModuleKGAdapter(KGAdapter):
-    """Adapter for a KG built on ``kg_utils.pipeline.KGModule``.
+    """Adapter for a KG that keeps the ``kg_utils.contract`` contract.
 
     Subclasses set :attr:`kg_kind`, :attr:`module_name`, :attr:`class_name`
     and :attr:`dist_name`. A path the registry entry does not record is
     passed as ``None``, so the KG derives it from its own default directory.
+    Three methods are there to override: :meth:`_kg_kwargs` for a KG whose
+    constructor takes more than the paths, :meth:`_query_kwargs` for one that
+    can narrow a query itself, and :meth:`_hit` for one whose nodes name
+    their fields differently.
 
     :param entry: KGEntry whose kind is the subclass's :attr:`kg_kind`.
     """
@@ -63,16 +81,49 @@ class ModuleKGAdapter(KGAdapter):
             raise ImportError(
                 f"{self.dist_name} is not installed. Install it with: pip install {self.dist_name}"
             ) from exc
-        entry = self.entry
-        self._kg = getattr(module, self.class_name)(
-            str(entry.repo_path),
-            db_path=str(entry.sqlite_path) if entry.sqlite_path else None,
-            vectors_path=str(entry.vectors_path) if entry.vectors_path else None,
-        )
+        self._kg = getattr(module, self.class_name)(str(self.entry.repo_path), **self._kg_kwargs())
         if self._embedder is not None:
             # Inject before KGModule.index is first touched, so the lazy init
             # in KGModule.embedder never fires and the shared backend is used.
             self._kg._embedder = self._embedder
+
+    def _kg_kwargs(self) -> dict[str, Any]:
+        """Return the KG's constructor arguments after the root.
+
+        :return: ``db_path`` and ``vectors_path`` from the registry entry,
+            ``None`` where it records none.
+        """
+        entry = self.entry
+        return {
+            "db_path": str(entry.sqlite_path) if entry.sqlite_path else None,
+            "vectors_path": str(entry.vectors_path) if entry.vectors_path else None,
+        }
+
+    def _query_kwargs(self, scope: QueryScope | None) -> dict[str, Any]:
+        """Return extra arguments for the KG's ``query`` and ``pack``.
+
+        :param scope: The caller's scope, or ``None``.
+        :return: Nothing here; a KG that narrows a query itself overrides this.
+        """
+        return {}
+
+    def _hit(self, node: dict[str, Any]) -> CrossHit:
+        """Build the hit for one result node.
+
+        :param node: A node of the KG's ``query`` result.
+        :return: The node as a CrossHit, scored by its semantic similarity.
+        """
+        return CrossHit(
+            kg_name=self.entry.name,
+            kg_kind=self.kg_kind,
+            node_id=node.get("id", ""),
+            name=node.get("name", ""),
+            kind=node.get("kind", ""),
+            score=_semantic(node),
+            summary=node.get("docstring") or "",
+            source_path=node.get("module_path") or "",
+            metadata=node_metadata(node),
+        )
 
     def is_available(self) -> bool:
         """Return True if the backing package is importable and the DB is built.
@@ -100,32 +151,16 @@ class ModuleKGAdapter(KGAdapter):
         :param min_score: Minimum semantic score; seeds and hits below it are dropped.
         :param semantic_floor: If the best hit's semantic score is below this
             value the entire result set is discarded.
-        :param scope: Unused; the orchestrator post-filters dated hits.
+        :param scope: Passed to :meth:`_query_kwargs`; the orchestrator
+            post-filters what a KG does not narrow itself.
         :return: List of CrossHit objects ranked by score.
         """
         self._load()
-        nodes = list(self._kg.query(q, k=k, min_score=min_score).nodes)[:k]
+        result = self._kg.query(q, k=k, min_score=min_score, **self._query_kwargs(scope))
+        nodes = list(result.nodes)[:k]
         if semantic_floor > 0.0 and nodes and _semantic(nodes[0]) < semantic_floor:
             return []
-        hits = []
-        for n in nodes:
-            score = _semantic(n)
-            if score < min_score:
-                continue
-            hits.append(
-                CrossHit(
-                    kg_name=self.entry.name,
-                    kg_kind=self.kg_kind,
-                    node_id=n.get("id", ""),
-                    name=n.get("name", ""),
-                    kind=n.get("kind", ""),
-                    score=score,
-                    summary=n.get("docstring") or "",
-                    source_path=n.get("module_path") or "",
-                    metadata=node_metadata(n),
-                )
-            )
-        return hits
+        return [self._hit(n) for n in nodes if _semantic(n) >= min_score]
 
     def pack(
         self,
@@ -142,11 +177,13 @@ class ModuleKGAdapter(KGAdapter):
         :param context: Lines of context around each definition.
         :param semantic_floor: If the best snippet's semantic score is below
             this value the entire result set is discarded.
-        :param scope: Unused; the orchestrator post-filters dated hits.
+        :param scope: Passed to :meth:`_query_kwargs`; the orchestrator
+            post-filters what a KG does not narrow itself.
         :return: List of CrossSnippet objects.
         """
         self._load()
-        nodes = [n for n in self._kg.pack(q, k=k, context=context).nodes if n.get("snippet")]
+        result = self._kg.pack(q, k=k, context=context, **self._query_kwargs(scope))
+        nodes = [n for n in result.nodes if n.get("snippet")]
         if semantic_floor > 0.0 and nodes and _semantic(nodes[0]) < semantic_floor:
             return []
         return [
