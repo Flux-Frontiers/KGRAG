@@ -37,8 +37,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   name.
 - Snapshot metrics of the filetree, diary, memory, doc and gutenberg kinds
   now include `meaningful_nodes`, `node_counts` and `edge_counts`.
-- These kinds need the releases that keep the contract; an older KG does
-  not accept the arguments the shared adapter passes.
+- **Minimum versions.** The floors are now kgmodule-utils 0.35.0, doc-kg
+  0.31.0, memory-kg 0.14.0, diary-kg 0.103.0, ftree-kg 0.21.0, agent-kg
+  0.17.0 and connectome-kg 0.11.0. The first six are needed: an older
+  filetree, diary, memory, agent or doc KG rejects one or more of the
+  arguments the shared adapter passes (`min_score`, `context`,
+  `embedder=`), and permissive mode would then skip that KG without a
+  message. connectome-kg 0.10.1 still answers; its floor follows the
+  release that names the constructor's paths. The lock also moves
+  genealogy-kg from 0.7.0 to 0.8.0.
 
 ### Fixed
 
