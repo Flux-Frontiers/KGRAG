@@ -424,6 +424,9 @@ When building a new adapter (e.g., `TypeScriptKGAdapter`):
   `kg_utils.pipeline.KGModule` does), subclass `ModuleKGAdapter`
   (`_module_adapter.py`), set `kg_kind`, `module_name`, `class_name` and
   `dist_name`, and override only what the KG does differently
+- [ ] Check that the KG's constructor takes `embedder=`. `ModuleKGAdapter`
+  passes kgrag's shared embedder there. If the constructor does not take
+  it yet, set `embedder_in_constructor = False` on the subclass
 - [ ] Otherwise subclass `KGAdapter`, implement all five abstract methods,
   and add `_load()` with lazy initialization and import guard
 - [ ] Register the new kind in `KGKind` enum (`src/kg_rag/primitives.py`)
