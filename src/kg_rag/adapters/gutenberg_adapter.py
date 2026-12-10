@@ -30,4 +30,3 @@ class GutenbergKGAdapter(DocKGAdapter):
 
     kg_kind = KGKind.GUTENBERG
     store_dir = ".gutenbergkg"
-    title = "GutenbergKG"

@@ -23,3 +23,4 @@ class SwiftKGAdapter(ModuleKGAdapter):
     module_name = "swift_kg"
     class_name = "SwiftKG"
     dist_name = "swift-kg"
+    embedder_in_constructor = False

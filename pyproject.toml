@@ -94,7 +94,7 @@ packages = [{ include = "kg_rag", from = "src" }]
 # ---------------------------------------------------------------------------
 [project]
 name = "kg-rag"
-version = "0.23.0"
+version = "0.24.0"
 description = "Orchestration layer for the KGRAG(tm) components."
 readme = "README.md"
 license = "Elastic-2.0"
@@ -128,9 +128,11 @@ dependencies = [
     # and the adapters read every module's stats() in the fleet stats shape.
     # 0.30.2: before it, the omlx synthesis backend sent OPENAI_API_KEY to
     # the oMLX server whenever VLLM_API_KEY was unset.
+    # 0.35.0: KGModule takes embedder=, which the shared adapter passes to
+    # every KG's constructor, and kg_utils.contract names the call shape.
     # [semantic] brings sentence-transformers, torch and transformers: the
     # embedder kgrag shares across KGs is kg_utils.embedder's.
-    "kgmodule-utils[mcp,semantic]>=0.33.0",
+    "kgmodule-utils[mcp,semantic]>=0.35.0",
     "numpy>=1.24.0",
     "rich>=14.3.3,<15",
     # Capped below 6 here: the SDK's [semantic] does not cap it, and a fresh
@@ -165,24 +167,31 @@ dependencies = [
 # a metadata column at all, which is what QueryScope.time_range needs to reach
 # a memory-kg corpus -- below it, a federated time-scoped query against one was
 # structurally impossible, not just untested.
+#
+# doc-kg 0.31.0, memory-kg 0.14.0, diary-kg 0.103.0, ftree-kg 0.21.0 and
+# agent-kg 0.17.0 are the releases that keep the kg_utils contract. The shared
+# adapter passes min_score, context and embedder=; an older release rejects
+# them with a TypeError, and permissive mode then skips that KG silently.
 kg = [
-    "doc-kg>=0.30.0",
-    "memory-kg>=0.13.1",
+    "doc-kg>=0.31.0",
+    "memory-kg>=0.14.0",
     "pycode-kg>=0.30.0",
 ]
 diary = [
     # 0.98.0: DiaryKG gained close()/__enter__/__exit__. kg_rag's own adapter
     # holds a DiaryKG for its lifetime with no way to release it before this.
-    "diary-kg>=0.101.1",
+    "diary-kg>=0.103.0",
 ]
 filetree = [
-    "ftree-kg>=0.19.0",
+    "ftree-kg>=0.21.0",
 ]
 connectome = [
     # 0.3.1: the first release on PyPI. It carries 0.3.0's two changes the
     # adapter relies on: a built store queries without the raw Codex release,
     # and each dataset is its own store under connectomes/<id>/.connectomekg/.
-    "connectome-kg>=0.10.1",
+    # 0.11.0: ConnectomeKG names db_path and vectors_path, the constructor
+    # shape the contract checks. 0.10.1 still answers through the adapter.
+    "connectome-kg>=0.11.0",
 ]
 vault = [
     # 0.1.0: the first release, and the one the vault adapter was written
@@ -197,7 +206,7 @@ genealogy = [
     "genealogy-kg>=0.7.0",
 ]
 agent = [
-    "agent-kg>=0.16.0",
+    "agent-kg>=0.17.0",
 ]
 swift = [
     "swift-kg>=0.5.1",
@@ -215,7 +224,7 @@ typescript = [
 # the floor because 0.27.0's [ingest] declared pymupdf4llm>=1.28.2, which
 # now resolves to the empty pymupdf4llm 2.0 placeholder (no PDF code).
 ingest = [
-    "kgmodule-utils[ingest]>=0.33.0",
+    "kgmodule-utils[ingest]>=0.35.0",
 ]
 # Image generation: `kgrag imagine` and the kg_imagine MCP tool. imagewright
 # is the image client (a server over HTTP, or OpenAI); kgmodule-utils'
@@ -225,7 +234,7 @@ ingest = [
 # both new there.
 imagine = [
     "imagewright>=0.2.0",
-    "kgmodule-utils[synthesis]>=0.33.0",
+    "kgmodule-utils[synthesis]>=0.35.0",
 ]
 # FLUX.2 Klein in the calling process, with no image server (Apple Silicon).
 # mflux is named directly: listing imagewright[flux] here beside the plain
@@ -279,13 +288,13 @@ viz3d = [
 # dependencies ... Different requirements found" and resolves by restarting the
 # whole lock with an override -- pathologically slow once a few packages do it.
 all = [
-    "agent-kg>=0.16.0",
-    "connectome-kg>=0.10.1",
-    "diary-kg>=0.101.1",
-    "doc-kg>=0.30.0",
-    "ftree-kg>=0.19.0",
+    "agent-kg>=0.17.0",
+    "connectome-kg>=0.11.0",
+    "diary-kg>=0.103.0",
+    "doc-kg>=0.31.0",
+    "ftree-kg>=0.21.0",
     "genealogy-kg>=0.7.0",
-    "memory-kg>=0.13.1",
+    "memory-kg>=0.14.0",
     "pycode-kg>=0.30.0",
     "swift-kg>=0.5.1",
     "tscode-kg>=0.8.2",
@@ -412,17 +421,17 @@ pip-audit = "^2.10.0"
 # behind them would test against an older real class than the one the extras
 # actually ship, defeating the point of installing the real class at all.
 pycode-kg = ">=0.30.0"
-doc-kg = ">=0.30.0"
-memory-kg = ">=0.13.1"
-diary-kg = ">=0.101.1"
-ftree-kg = ">=0.19.0"
-connectome-kg = ">=0.10.1"
+doc-kg = ">=0.31.0"
+memory-kg = ">=0.14.0"
+diary-kg = ">=0.103.0"
+ftree-kg = ">=0.21.0"
+connectome-kg = ">=0.11.0"
 vault-kg = ">=0.6.1"
 # No extra declares these four, so there is no floor to keep in step with;
 # each is floored at the release its adapter test was first run against.
 # agent-kg 0.15.0: stores may now hold session, prompt and event nodes, and
 # older releases raise on a node kind they do not know.
-agent-kg = ">=0.16.0"
+agent-kg = ">=0.17.0"
 genealogy-kg = ">=0.7.0"
 swift-kg = ">=0.5.1"
 tscode-kg = ">=0.8.2"

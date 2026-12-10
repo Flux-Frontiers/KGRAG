@@ -262,6 +262,15 @@ Override a method only where the KG differs. `ConnectomeKGAdapter`
 overrides `pack()` because connectome nodes have no source span, and
 `GenealogyKGAdapter` adds person and family counts to `stats()`.
 
+The adapter also passes `embedder=` to the constructor: the one embedder
+kgrag holds, so a KG it serves loads no model of its own.
+`kg_utils.pipeline.KGModule` takes it as of kgmodule-utils 0.35.0. A KG
+with its own `__init__` must accept `embedder=None` and use it or pass it
+on. For a KG whose constructor does not take it yet, set
+`embedder_in_constructor = False` on the adapter. The adapter then sets
+`_embedder` on the KG after construction, which
+`kg_utils.pipeline.KGModule` reads.
+
 See [ADAPTER_SPEC.md](ADAPTER_SPEC.md) (in the KGRAG repo) for the full adapter
 contract and checklist.
 

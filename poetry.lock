@@ -2,24 +2,24 @@
 
 [[package]]
 name = "agent-kg"
-version = "0.16.0"
+version = "0.17.0"
 description = "Conversational memory as a knowledge graph"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "agent_kg-0.16.0-py3-none-any.whl", hash = "sha256:33264b493ee2849e6e37860e308da21642db8a5e73b814ee0d07a430280d5489"},
-    {file = "agent_kg-0.16.0.tar.gz", hash = "sha256:f7526e93f8216256d048f663b8fe82cbc222bb330d7551640f61b431d603dff8"},
+    {file = "agent_kg-0.17.0-py3-none-any.whl", hash = "sha256:8b4299303c8fd1eeccd198f9c9180f72ea41f12a0e4344c46b3ec4230fd776b2"},
+    {file = "agent_kg-0.17.0.tar.gz", hash = "sha256:7bd5b0a361de3e815e639f19f3f457055ec8275ead6a912227f4fb86f409c20d"},
 ]
 markers = {main = "extra == \"agent\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.30.2", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 numpy = ">=1.24.0"
 rich = ">=14.0.0"
 safetensors = ">=0.5.0"
-sentence-transformers = ">=5.2.0"
+sentence-transformers = ">=5.2.0,<6"
 spacy = ">=3.7.0"
 torch = ">=2.5.1"
 transformers = ">=5.5.0,<6"
@@ -661,29 +661,29 @@ markers = {main = "extra == \"diary\" or extra == \"all\" or extra == \"agent\""
 
 [[package]]
 name = "connectome-kg"
-version = "0.10.1"
+version = "0.11.0"
 description = "Connectomes (FlyWire, hemibrain, MaleCNS) as KGModule knowledge graphs"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "connectome_kg-0.10.1-py3-none-any.whl", hash = "sha256:71b37e5726d13c4e3aeb4d5f4d972bffc99dc388d946001b0257c415886ee0a7"},
-    {file = "connectome_kg-0.10.1.tar.gz", hash = "sha256:7654ebf81c811eff6459ddf205b0f55c5a24e983608ca6f63b7d483ad7d85b78"},
+    {file = "connectome_kg-0.11.0-py3-none-any.whl", hash = "sha256:eba37f349a6d01fd185be33edd5537491f0121595b274ab9ffc9f4994c4bc521"},
+    {file = "connectome_kg-0.11.0.tar.gz", hash = "sha256:b05ef7cca9411e041aeda9a18b72e2175c14c1bd8f75d46841da6741178f34c6"},
 ]
 markers = {main = "extra == \"connectome\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp"]}
 numpy = ">=1.26.0"
 pandas = ">=2.2.0"
 pyarrow = ">=15.0.0"
 scipy = ">=1.12.0"
 
 [package.extras]
-semantic = ["kgmodule-utils[semantic] (>=0.29.0)"]
-viz = ["kgmodule-utils[viz] (>=0.29.0)", "plotly (>=5.14.0)"]
-viz3d = ["kgmodule-utils[viz3d-qt,viz3d-render] (>=0.29.0)", "pyvistaqt (>=0.11.0)", "quiltwright (>=0.17.0)"]
+semantic = ["kgmodule-utils[semantic] (>=0.35.0)"]
+viz = ["kgmodule-utils[viz] (>=0.35.0)", "plotly (>=5.14.0)"]
+viz3d = ["kgmodule-utils[viz3d-qt,viz3d-render] (>=0.35.0)", "pyvistaqt (>=0.11.0)", "quiltwright (>=0.17.0)"]
 
 [[package]]
 name = "contourpy"
@@ -1274,25 +1274,25 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.101.1"
+version = "0.103.0"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "diary_kg-0.101.1-py3-none-any.whl", hash = "sha256:e489c95101ecd93f12c5e9c4a38cc05b091b1fd3b5ea348a0d30b34b8ee6766e"},
-    {file = "diary_kg-0.101.1.tar.gz", hash = "sha256:64cf0283cf79cc0914c38e8763f690d3a49abda649dcae881fa298140586448e"},
+    {file = "diary_kg-0.103.0-py3-none-any.whl", hash = "sha256:e1f7f60d29dd717fe7bec719cdc731e4b0f970d7b5856a9090c254a3d7744b75"},
+    {file = "diary_kg-0.103.0.tar.gz", hash = "sha256:ddf298ebe19f9b781a35d07a1cfc5430bd3db7c06cbe0baeedd95bb235ea9225"},
 ]
 markers = {main = "extra == \"diary\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
 doc-kg = ">=0.29.0"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 rich = ">=14.3.3,<15"
-sentence-transformers = ">=5.4.1"
+sentence-transformers = ">=5.4.1,<6"
 spacy = ">=3.8.11,<4"
 
 [package.extras]
@@ -1313,20 +1313,20 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.30.0"
+version = "0.31.0"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "doc_kg-0.30.0-py3-none-any.whl", hash = "sha256:6ec17b3cace5f823a6b10e2d9de26c36fecfc5d972cba8581c96de5ac128f3d1"},
-    {file = "doc_kg-0.30.0.tar.gz", hash = "sha256:7e8d5122496ba8743156f7fe3fd0ddb5d669856c1754ce934abe211143649c44"},
+    {file = "doc_kg-0.31.0-py3-none-any.whl", hash = "sha256:f791e167fb1f36e3d17f435707e03524331a49cec457c489928354365819b84a"},
+    {file = "doc_kg-0.31.0.tar.gz", hash = "sha256:971f4ab71888ae15607f3e5756e9f48461931259529da6e868e81cee71d92923"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp", "pdf", "semantic"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "pdf", "semantic"]}
 pyyaml = ">=6.0.0"
 rich = ">=14.3.3,<15"
 tqdm = ">=4.60"
@@ -1528,25 +1528,22 @@ tqdm = ["tqdm"]
 
 [[package]]
 name = "ftree-kg"
-version = "0.19.0"
+version = "0.21.0"
 description = "KGModule for file tree knowledge graphs"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "ftree_kg-0.19.0-py3-none-any.whl", hash = "sha256:9d4ff14b7993cc967bd5597320049f18033f4264537f62221d0f3b7b5ff405bf"},
-    {file = "ftree_kg-0.19.0.tar.gz", hash = "sha256:100c0c9a01e523ffde5c8907a728376d05d8ed1fc38c63d3e5583362b62e49b7"},
+    {file = "ftree_kg-0.21.0-py3-none-any.whl", hash = "sha256:7a030931ba65c0bcf17410600f4518e3b92de1e62f745134177cc8f8740d0e5d"},
+    {file = "ftree_kg-0.21.0.tar.gz", hash = "sha256:3df1b93bb1a6cbf1f75d85cc940aedab4220df3ba661d53126113ad1a80ec808"},
 ]
 markers = {main = "extra == \"filetree\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 pillow = ">=13.0.0"
 rich = ">=13.0.0,<15.0.0"
-
-[package.extras]
-adapter = ["kg-rag (>=0.16.0)"]
 
 [[package]]
 name = "ged4py"
@@ -1570,14 +1567,14 @@ dev = ["coverage", "mypy", "pytest", "ruff"]
 
 [[package]]
 name = "genealogy-kg"
-version = "0.7.0"
+version = "0.8.0"
 description = "KGModule for genealogical knowledge graphs built from GEDCOM files"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "genealogy_kg-0.7.0-py3-none-any.whl", hash = "sha256:5687f27be22c4d21cbef48247b3a6b2d0739d70639daea67e0d10b23d4eb76b8"},
-    {file = "genealogy_kg-0.7.0.tar.gz", hash = "sha256:14f25ce6ff5116c0bcaff3ee0447ea743eafe2b4a6558844e69c3a132489352e"},
+    {file = "genealogy_kg-0.8.0-py3-none-any.whl", hash = "sha256:2145d01da18ae7b5e2b9bbbd4e20700cc9a699015d73e2057be70b7934365820"},
+    {file = "genealogy_kg-0.8.0.tar.gz", hash = "sha256:55675b65523fa0edbad1822cb30c2ccde0f6926a98bcb1c2a68eabf35e347ca5"},
 ]
 markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
@@ -2184,14 +2181,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.34.0"
+version = "0.35.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.34.0-py3-none-any.whl", hash = "sha256:071df0e88b35827050b35908ebf291572cf2e16712aaf2d4a0f83303d1c5b283"},
-    {file = "kgmodule_utils-0.34.0.tar.gz", hash = "sha256:8b2456475baf42acb6513cb48e1ee675904be333f44bbe963a26e102608c4836"},
+    {file = "kgmodule_utils-0.35.0-py3-none-any.whl", hash = "sha256:d495a6d595a58f5fbad36150e7a32009fb063529adb633b4cedbe2a74b760ebd"},
+    {file = "kgmodule_utils-0.35.0.tar.gz", hash = "sha256:d0a73c6963be478e4c2dabaa21afe8c74bd10eae77616cb49e08f1174f75bb50"},
 ]
 
 [package.dependencies]
@@ -2663,27 +2660,27 @@ files = [
 
 [[package]]
 name = "memory-kg"
-version = "0.13.1"
+version = "0.14.0"
 description = "A tool to build a semantically searchable knowledge graph from memories"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "memory_kg-0.13.1-py3-none-any.whl", hash = "sha256:2bcaaea512bbf5ad83f098f7550e00b91d0d73289b9c7449a7ebba54fdc741a9"},
-    {file = "memory_kg-0.13.1.tar.gz", hash = "sha256:10425e4a33a6c91ee3afd84260328e8cfb8ad98c9d2e0bed720bda0b55dd9672"},
+    {file = "memory_kg-0.14.0-py3-none-any.whl", hash = "sha256:b72ed21fad9bf01ae6eb3fd59d235ac94dd945b34a9df414e633ef4071b7ccaa"},
+    {file = "memory_kg-0.14.0.tar.gz", hash = "sha256:9b8f6656ce1fdd478e2b84eeaf39d834166b7fd3ab42f1be7a7a778e0ee66b2f"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "sqlite-vec"]}
 markdown-it-py = ">=3.0.0"
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 pyyaml = ">=6.0.0"
 rich = ">=14.3.3,<15"
 safetensors = ">=0.5.0"
-sentence-transformers = ">=5.4.1"
+sentence-transformers = ">=5.4.1,<6"
 torch = ">=2.5.1"
 transformers = ">=5.5.0,<6"
 
@@ -7437,4 +7434,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "487b26c6d8684625e524aa125f81e283392fa3e27d68334221d31fdb0e1a77a9"
+content-hash = "9c7ca704297c033f5377a000a3314f2a4264870c0f3c1767493c38fb82e72673"

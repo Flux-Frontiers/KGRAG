@@ -11,7 +11,9 @@ where the adapters had drifted:
 - doc and gutenberg ``pack()`` dropped node metadata, so a time-scoped pack
   lost every snippet while the same scoped query kept its hits;
 - pycode ``pack()`` scored snippets on the normalized score while ``query()``
-  used the raw semantic score.
+  used the raw semantic score;
+- memory scored hits by rank, agent hits and diary snippets carried no dates,
+  and filetree and memory snapshots counted nothing.
 
 The model is not downloaded here: the tests skip unless it is already in the
 local Hugging Face cache, which keeps CI off the Hub.
@@ -21,10 +23,12 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
+from kg_rag.adapters import make_adapter
 from kg_rag.orchestrator import KGRAG
 from kg_rag.primitives import KGEntry, KGKind, QueryScope
 from kg_rag.registry import KGRegistry
@@ -177,6 +181,138 @@ def code_kg(tmp_path_factory) -> Path:
     return reg_path
 
 
+#: Longer than the 200 characters a DocKG or MemoryKG node keeps as its docstring.
+WHALES = "Humpback whales sing long songs across the ocean at night. " * 6
+
+
+@pytest.fixture(scope="module")
+def shelved_doc_kg(tmp_path_factory) -> Path:
+    """A real DocKG over two folders, with nothing recorded but the corpus root."""
+    pytest.importorskip("doc_kg.kg")
+    from doc_kg.kg import DocKG  # pylint: disable=import-outside-toplevel
+
+    root = tmp_path_factory.mktemp("shelves")
+    (root / "sea").mkdir()
+    (root / "sky").mkdir()
+    (root / "sea" / "whales.md").write_text(f"# Whales\n\n{WHALES}\n")
+    (root / "sky" / "whales.md").write_text(
+        "# Sky whales\n\nClouds shaped like whales drift over the hills.\n"
+    )
+    DocKG(
+        root, model=MODEL, enable_topics=False, enable_entities=False, enable_keywords=False
+    ).build(wipe=True, discover_similar=False)
+    return root
+
+
+@pytest.fixture(scope="module")
+def file_tree(tmp_path_factory) -> KGEntry:
+    """A real FileTreeKG over one folder and two files."""
+    module = pytest.importorskip("ftree_kg")
+    root = tmp_path_factory.mktemp("tree")
+    (root / "charts").mkdir()
+    (root / "charts" / "harbor_map.txt").write_text("x")
+    (root / "logbook.md").write_text("y")
+    kg = module.FileTreeKG(root)
+    kg.build(wipe=True)
+    return _entry("tree", KGKind.FILETREE, root, kg.db_path, kg.vectors_path)
+
+
+@pytest.fixture(scope="module")
+def memory_kg(tmp_path_factory) -> KGEntry:
+    """A real MemoryKG over two notes."""
+    module = pytest.importorskip("memory_kg.kg")
+    root = tmp_path_factory.mktemp("memory")
+    (root / "whales.md").write_text(f"# Whales\n\n{WHALES}\n")
+    (root / "rockets.md").write_text("# Rockets\n\nRockets burn fuel to fly.\n")
+    kg = module.MemoryKG(
+        root, model=MODEL, enable_topics=False, enable_entities=False, enable_keywords=False
+    )
+    kg.build(wipe=True, discover_similar=False)
+    kg.close()
+    return _entry("notes", KGKind.MEMORY, root, kg.db_path, kg.vectors_path)
+
+
+@pytest.fixture(scope="module")
+def agent_kg(tmp_path_factory) -> Path:
+    """A real AgentKG holding two turns ingested just now, registered."""
+    module = pytest.importorskip("agent_kg.graph")
+    root = tmp_path_factory.mktemp("agent")
+    # AgentKG keeps a user profile under the home directory unless told otherwise.
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setenv("AGENTKG_PROFILE_ROOT", str(root / "profiles"))
+        kg = module.AgentKG(root, person_id="tester")
+        kg.ingest("We should migrate the database schema before the deploy.", role="user")
+        kg.ingest("I will write the migration and add testing for it.", role="assistant")
+        kg.close()
+    entry = KGEntry(
+        name="chat",
+        kind=KGKind.AGENT,
+        repo_path=root,
+        venv_path=root / ".venv",
+        sqlite_path=root / ".agentkg" / "graph.sqlite",
+        metadata={"person_id": "tester"},
+    )
+    reg_path = root / "registry.sqlite"
+    with KGRegistry(db_path=reg_path) as reg:
+        reg.register(entry)
+    return reg_path
+
+
+@pytest.fixture(scope="module")
+def diary_kg(tmp_path_factory) -> KGEntry:
+    """A real DiaryKG over two dated entries, built the way diary-kg's own tests do."""
+    module = pytest.importorskip("diary_kg.kg")
+    from doc_kg import DocKG  # pylint: disable=import-outside-toplevel
+
+    root = tmp_path_factory.mktemp("diary")
+    store = root / ".diarykg"
+    corpus = store / "corpus"
+    corpus.mkdir(parents=True)
+    entries = {
+        "0000_1660-01-01.md": ("1660-01-01T00:00", "Whales were sighted at sea."),
+        "0001_1660-01-02.md": ("1660-01-02T09:00", "To the office about the navy."),
+    }
+    for name, (stamp, text) in entries.items():
+        (corpus / name).write_text(
+            f"---\ntimestamp: {stamp}\ncategory: work\ncontext: Office\n"
+            f"source_file: pepys.txt\n---\n\n{text}\n"
+        )
+    (store / "config.json").write_text(json.dumps({"source_file": "pepys.txt"}))
+    built = DocKG(
+        corpus,
+        store / "graph.sqlite",
+        store / "vectors.sqlite",
+        model=MODEL,
+        chunk_strategy="fixed",
+        enable_topics=False,
+        enable_entities=False,
+        enable_keywords=False,
+    )
+    built.build(wipe=True, discover_similar=False)
+    built.close()
+    assert module.DiaryKG(root)._enrich_metadata() == len(entries)
+    entry = _entry("pepys", KGKind.DIARY, root, store / "graph.sqlite", store / "vectors.sqlite")
+    entry.metadata["source_file"] = "pepys.txt"
+    return entry
+
+
+@pytest.fixture(scope="module")
+def counting():
+    """The real embedder, counting the queries it is asked to embed."""
+    from kg_utils.embedder import (  # pylint: disable=import-outside-toplevel
+        SentenceTransformerEmbedder,
+    )
+
+    class Counting(SentenceTransformerEmbedder):
+        calls = 0
+
+        def embed_query(self, query):
+            type(self).calls += 1
+            return super().embed_query(query)
+
+    return Counting(MODEL)
+
+
 class TestCodePackScoresLikeQuery:
     def test_top_snippet_scores_the_same_as_the_top_hit(self, code_kg):
         rag = KGRAG(registry_path=code_kg)
@@ -247,3 +383,191 @@ class TestTimeScopedPackKeepsDatedSnippets:
         rag = KGRAG(registry_path=dated_doc_kg)
         scope = QueryScope(time_range=("1900", "1950"))
         assert rag.pack("rafting on the river", kinds=[kind], scope=scope).snippets == []
+
+
+class TestFileTreeBehindTheSharedAdapter:
+    def test_a_hit_is_the_file_and_its_path(self, file_tree):
+        hit = make_adapter(file_tree).query("harbor map", k=3)[0]
+        assert hit.node_id == "file:charts/harbor_map.txt:harbor_map.txt"
+        assert (hit.name, hit.kind, hit.source_path) == (
+            "harbor_map.txt",
+            "file",
+            "charts/harbor_map.txt",
+        )
+        assert 0.0 < hit.score < 1.0
+
+    def test_a_snippet_describes_the_file_and_has_no_lines(self, file_tree):
+        snippet = make_adapter(file_tree).pack("harbor map", k=3)[0]
+        assert snippet.source_path == "charts/harbor_map.txt"
+        assert "charts/harbor_map.txt" in snippet.content
+        assert (snippet.lineno, snippet.end_lineno) == (None, None)
+
+    def test_the_snapshot_counts_the_tree(self, file_tree):
+        metrics = make_adapter(file_tree)._collect_snapshot_metrics()
+        assert metrics["node_counts"] == {"directory": 1, "file": 2}
+        assert (metrics["total_nodes"], metrics["total_edges"]) == (3, 3)
+
+
+class TestMemoryBehindTheSharedAdapter:
+    def test_a_hit_has_its_title_its_whole_text_and_a_real_score(self, memory_kg):
+        hits = make_adapter(memory_kg).query("songs of the humpback", k=3)
+        chunk = next(h for h in hits if h.kind == "chunk")
+        assert chunk.name == "Whales"
+        assert chunk.summary == WHALES.strip() and len(chunk.summary) > 200
+        assert chunk.source_path == "whales.md"
+        assert all(0.0 < h.score < 1.0 for h in hits)  # cosine, not rank
+
+    def test_a_pack_serves_only_nodes_that_have_text(self, memory_kg):
+        snippets = make_adapter(memory_kg).pack("songs of the humpback", k=3)
+        assert snippets and all(s.content.strip() for s in snippets)
+        assert snippets[0].content.strip().endswith(WHALES.strip())
+
+    def test_the_snapshot_and_the_report_count_the_graph(self, memory_kg):
+        adapter = make_adapter(memory_kg)
+        metrics = adapter._collect_snapshot_metrics()
+        assert metrics["node_counts"] == {"chunk": 2, "document": 2, "section": 2}
+        report = adapter.analyze()
+        assert report.startswith("# MemoryKG Analysis Report")
+        assert "Total nodes: **6**" in report
+
+
+class TestAgentBehindTheSharedAdapter:
+    Q = "database migration"
+
+    @pytest.fixture(autouse=True)
+    def _profiles_out_of_home(self, tmp_path, monkeypatch):
+        monkeypatch.setenv("AGENTKG_PROFILE_ROOT", str(tmp_path / "profiles"))
+
+    def test_a_time_scope_keeps_the_turns_inside_it(self, agent_kg):
+        rag = KGRAG(registry_path=agent_kg)
+        year = datetime.now(UTC).year
+        scope = QueryScope(time_range=(str(year - 1), str(year + 2)))
+        hits = rag.query(self.Q, scope=scope).hits
+        assert hits and all(h.metadata["occurred_start"] for h in hits)
+        snippets = rag.pack(self.Q, scope=scope).snippets
+        assert any(s.content.startswith("[USER] We should migrate") for s in snippets)
+
+    def test_a_time_scope_before_the_turns_excludes_them(self, agent_kg):
+        rag = KGRAG(registry_path=agent_kg)
+        scope = QueryScope(time_range=("1990", "1991"))
+        assert rag.query(self.Q, scope=scope).hits == []
+        assert rag.pack(self.Q, scope=scope).snippets == []
+
+    def test_the_snapshot_counts_the_turns(self, agent_kg):
+        with KGRegistry(db_path=agent_kg) as reg:
+            entry = reg.get("chat")
+        metrics = make_adapter(entry)._collect_snapshot_metrics()
+        assert metrics["turn_count"] == 2
+        assert metrics["session_id"]
+
+
+class TestDiaryBehindTheSharedAdapter:
+    def test_a_hit_is_named_by_its_date_and_sourced_to_the_diary(self, diary_kg):
+        hit = make_adapter(diary_kg).query("the navy office", k=2)[0]
+        assert hit.name == "1660-01-02T09:00"
+        assert hit.source_path == "pepys.txt"
+        assert hit.metadata["occurred_start"].startswith("1660-01-02")
+
+    def test_a_snippet_carries_its_date(self, diary_kg):
+        snippet = make_adapter(diary_kg).pack("the navy office", k=2)[0]
+        assert "To the office about the navy." in snippet.content
+        assert snippet.source_path == "pepys.txt"
+        assert snippet.metadata["occurred_start"].startswith("1660-01-02")
+
+    def test_info_reports_the_span(self, diary_kg):
+        info = make_adapter(diary_kg).info()
+        assert info["source_file"] == "pepys.txt"
+        assert info["temporal_span"] == {"start": "1660-01-01T00:00", "end": "1660-01-02T09:00"}
+
+
+@pytest.mark.parametrize("kind", [KGKind.DOC, KGKind.GUTENBERG])
+class TestDocBehindTheSharedAdapter:
+    def _adapter(self, root: Path, kind: KGKind):
+        store = root / ".dockg"
+        return make_adapter(
+            _entry("shelves", kind, root, store / "graph.sqlite", store / "vectors.sqlite")
+        )
+
+    def test_a_hit_is_summarized_by_its_whole_text(self, shelved_doc_kg, kind):
+        hits = self._adapter(shelved_doc_kg, kind).query("songs of the humpback", k=3)
+        chunk = next(h for h in hits if h.kind == "chunk")
+        assert chunk.kg_kind == kind
+        assert chunk.summary == WHALES.strip() and len(chunk.summary) > 200
+        assert chunk.source_path == "sea/whales.md"
+
+    def test_a_snippet_is_the_excerpt_with_no_lines(self, shelved_doc_kg, kind):
+        snippet = self._adapter(shelved_doc_kg, kind).pack("songs of the humpback", k=3)[0]
+        assert snippet.content == WHALES.strip()
+        assert (snippet.lineno, snippet.end_lineno) == (None, None)
+
+    def test_a_path_prefix_scope_narrows_the_search(self, shelved_doc_kg, kind):
+        adapter = self._adapter(shelved_doc_kg, kind)
+        scope = QueryScope(source_path_prefixes=("sky/",))
+        assert {h.source_path for h in adapter.query("whales", k=5, scope=scope)} == {
+            "sky/whales.md"
+        }
+        assert {s.source_path for s in adapter.pack("whales", k=5, scope=scope)} == {
+            "sky/whales.md"
+        }
+
+
+class TestTheSharedEmbedderIsTheOneCalled:
+    """Every kind embeds a query with the embedder kgrag hands it, and loads no model.
+
+    Results cannot show this, because the shared model is each KG's own
+    default: a KG that ignored the embedder and loaded its own would answer
+    the same, once per KG. So count the calls, and refuse every model load.
+    PyCodeKG and GenealogyKG stand for the kinds whose constructors do not
+    take the embedder yet.
+    """
+
+    @pytest.fixture(autouse=True)
+    def _no_second_model(self, counting, tmp_path, monkeypatch):
+        def refuse(*_args, **_kwargs):
+            raise AssertionError("a KG loaded a model of its own")
+
+        monkeypatch.setattr("kg_utils.embedder.load_sentence_transformer", refuse)
+        monkeypatch.setattr("agent_kg.store._load_sentence_transformer", refuse)
+        monkeypatch.setenv("AGENTKG_PROFILE_ROOT", str(tmp_path / "profiles"))
+
+    def _uses(self, entry: KGEntry, counting, q: str) -> bool:
+        """Whether a query and a pack through the adapter each call the shared embedder."""
+        adapter = make_adapter(entry, embedder=counting)
+        start = type(counting).calls
+        assert adapter.query(q, k=2)
+        queried = type(counting).calls
+        assert adapter.pack(q, k=2)
+        return queried > start and type(counting).calls > queried
+
+    def _registered(self, reg_path: Path, name: str) -> KGEntry:
+        with KGRegistry(db_path=reg_path) as reg:
+            return reg.get(name)
+
+    def test_memory(self, memory_kg, counting):
+        assert self._uses(memory_kg, counting, "songs of the humpback")
+
+    @pytest.mark.parametrize("kind", [KGKind.DOC, KGKind.GUTENBERG])
+    def test_doc_and_gutenberg(self, shelved_doc_kg, counting, kind):
+        store = shelved_doc_kg / ".dockg"
+        entry = _entry(
+            "shelves", kind, shelved_doc_kg, store / "graph.sqlite", store / "vectors.sqlite"
+        )
+        assert self._uses(entry, counting, "songs of the humpback")
+
+    def test_filetree(self, file_tree, counting):
+        assert self._uses(file_tree, counting, "harbor map")
+
+    def test_diary(self, diary_kg, counting):
+        assert self._uses(diary_kg, counting, "the navy office")
+
+    def test_agent(self, agent_kg, counting):
+        entry = self._registered(agent_kg, "chat")
+        assert self._uses(entry, counting, "database migration")
+
+    def test_code(self, code_kg, counting):
+        entry = self._registered(code_kg, "retry")
+        assert self._uses(entry, counting, "retry a failed request")
+
+    def test_genealogy(self, genealogy_kg, counting):
+        _, entry = genealogy_kg
+        assert self._uses(entry, counting, "John Hartwell")

@@ -61,7 +61,7 @@ class TestUnservableReason:
 
     def test_backed_kind_built_but_package_missing(self, tmp_path):
         # The one boundary faked: an uninstalled package.
-        with patch.dict("sys.modules", {"doc_kg": None}):
+        with patch.dict("sys.modules", {"doc_kg": None, "doc_kg.kg": None}):
             reason = unservable_reason(_entry(tmp_path, KGKind.DOC, built=True))
         assert reason is not None and "'doc'" in reason
 
