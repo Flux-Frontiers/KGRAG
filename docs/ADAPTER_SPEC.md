@@ -421,9 +421,11 @@ query concern), but it is a **strong expectation** for production-grade adapters
 When building a new adapter (e.g., `TypeScriptKGAdapter`):
 
 - [ ] Create `src/kg_rag/adapters/<name>_adapter.py`
-- [ ] Subclass `KGAdapter`
-- [ ] Implement all five abstract methods
-- [ ] Add `_load()` with lazy initialization and import guard
+- [ ] If the KG is a `kg_utils.pipeline.KGModule`, subclass `ModuleKGAdapter`
+  (`_module_adapter.py`), set `kg_kind`, `module_name`, `class_name` and
+  `dist_name`, and override only what the KG does differently
+- [ ] Otherwise subclass `KGAdapter`, implement all five abstract methods,
+  and add `_load()` with lazy initialization and import guard
 - [ ] Register the new kind in `KGKind` enum (`src/kg_rag/primitives.py`)
 - [ ] Add a branch in `make_adapter()` factory (`src/kg_rag/adapters/__init__.py`)
 - [ ] Write unit tests in `tests/test_adapters.py` covering:

@@ -151,8 +151,8 @@ dependencies = [
 #   pycode-kg   kind=code
 #   doc-kg      kind=doc AND kind=gutenberg -- the gutenberg adapter queries
 #               through DocKG, so a 241-book corpus needs doc-kg and nothing
-#               else. (gutenberg-kg itself is only for corpus_status/snapshot,
-#               which nothing in kg_rag calls, and it is not on PyPI anyway.)
+#               else. (kg_rag does not import gutenberg-kg, which is not on
+#               PyPI anyway.)
 #   memory-kg   kind=memory
 # diary-kg and ftree-kg moved to their own extras below rather than staying
 # here: they back kinds most registries never hold, and diary-kg pulls spacy
@@ -187,7 +187,7 @@ connectome = [
 vault = [
     # 0.1.0: the first release, and the one the vault adapter was written
     # against. VaultKG shares the code modules' KGModule constructor and node
-    # shape, so VaultKGAdapter rides CodeModuleKGAdapter.
+    # shape, so VaultKGAdapter rides ModuleKGAdapter.
     "vault-kg>=0.6.1",
 ]
 # One extra per backed kind, so a KG of that kind can answer once registered.

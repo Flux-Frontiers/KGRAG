@@ -1044,45 +1044,43 @@ class TestMemoryKGAdapterAnalyze:
 
 
 # ---------------------------------------------------------------------------
-# GutenbergKGAdapter (stub)
+# GutenbergKGAdapter (DocKGAdapter under its own kind)
 # ---------------------------------------------------------------------------
 
 
-class TestGutenbergKGAdapterStub:
-    def test_unavailable_when_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            adapter = GutenbergKGAdapter(entry)
-            assert adapter.is_available() is False
+class TestGutenbergKGAdapter:
+    def test_is_a_dockg_adapter(self, tmp_path):
+        assert isinstance(GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)), DocKGAdapter)
+
+    def test_unavailable_when_doc_kg_missing(self, tmp_path):
+        entry = _entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True)
+        with patch.dict("sys.modules", {"doc_kg": None}):
+            assert GutenbergKGAdapter(entry).is_available() is False
 
     def test_unavailable_when_not_built(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)  # no sqlite
-        mock_pkg = MagicMock()
-        with patch.dict("sys.modules", {"gutenberg_kg": mock_pkg}):
-            adapter = GutenbergKGAdapter(entry)
-            assert adapter.is_available() is False
-
-    def test_query_returns_empty(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        assert adapter.query("any") == []
-
-    def test_pack_returns_empty(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        assert adapter.pack("any") == []
+        assert GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)).is_available() is False
 
     def test_stats_reports_unavailable(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        s = adapter.stats()
-        assert s.get("available") is False or s.get("status") == "unavailable"
+        s = GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)).stats()
+        assert s["available"] is False
 
-    def test_analyze_reports_unavailable(self, tmp_path):
+    def test_default_store_is_gutenbergkg(self, tmp_path):
         entry = _entry(tmp_path, KGKind.GUTENBERG)
         adapter = GutenbergKGAdapter(entry)
-        report = adapter.analyze()
-        assert "unavailable" in report.lower()
+        adapter._load()
+        assert Path(adapter._kg.db_path) == entry.repo_path / ".gutenbergkg" / "graph.sqlite"
+
+    def test_hits_carry_the_gutenberg_kind(self, tmp_path):
+        adapter = GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG, with_sqlite=True))
+        adapter._kg = MagicMock()
+        adapter._kg.query.return_value.nodes = [
+            {"id": "chunk:a.md:0000", "kind": "chunk", "relevance": {"score": 0.7}}
+        ]
+        assert adapter.query("q")[0].kg_kind == KGKind.GUTENBERG
+
+    def test_analyze_failure_names_gutenberg(self, tmp_path):
+        report = GutenbergKGAdapter(_entry(tmp_path, KGKind.GUTENBERG)).analyze()
+        assert report.startswith("# GutenbergKG Analysis")
 
 
 # ---------------------------------------------------------------------------
@@ -1311,6 +1309,7 @@ class TestGenealogyKGAdapterStats:
         assert stats["nodes"]["total"] == 42
         assert stats["nodes"]["by_kind"]["person"] == 12
         assert stats["nodes"]["by_kind"]["family"] == 4
+        assert (stats["person_count"], stats["family_count"]) == (12, 4)
 
     def test_stats_graceful_on_error(self, tmp_path):
         entry = _entry(tmp_path, KGKind.GENEALOGY, with_sqlite=True)
@@ -1354,10 +1353,12 @@ class TestGenealogyKGAdapterSnapshotMetrics:
     def test_collect_snapshot_metrics(self, tmp_path):
         entry = _entry(tmp_path, KGKind.GENEALOGY, with_sqlite=True)
         mock_kg = MagicMock()
+        # The fleet stats shape GenealogyKG.stats() returns; the adapter
+        # once read flat keys from it and recorded zeros.
         mock_kg.stats.return_value = {
-            "total_nodes": 42,
-            "total_edges": 55,
-            "node_counts": {"person": 12, "family": 4},
+            "kind": "genealogy",
+            "nodes": {"total": 42, "by_kind": {"person": 12, "family": 4, "event": 26}},
+            "edges": {"total": 55, "by_rel": {"CHILD_OF": 55}},
         }
 
         adapter = GenealogyKGAdapter(entry)
@@ -1370,6 +1371,134 @@ class TestGenealogyKGAdapterSnapshotMetrics:
             "person_count": 12,
             "family_count": 4,
         }
+
+
+_GEDCOM_HEAD = "0 HEAD\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n"
+# The child comes first in file order, so a root chosen by order alone is wrong.
+_GEDCOM_FAMILY = (
+    "0 @I1@ INDI\n1 NAME Child /Smith/\n1 FAMC @F1@\n"
+    "0 @I2@ INDI\n1 NAME Father /Smith/\n1 FAMS @F1@\n"
+    "0 @I3@ INDI\n1 NAME Mother /Jones/\n1 FAMS @F1@\n"
+    "0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n"
+)
+
+
+def _genealogy_adapter(tmp_path, body: str) -> GenealogyKGAdapter:
+    """A GenealogyKGAdapter over a real graph built from a GEDCOM body.
+
+    :param tmp_path: Pytest temporary directory.
+    :param body: GEDCOM records between the header and the trailer.
+    :return: The adapter, loaded.
+    """
+    from genealogy_kg import GenealogyKG  # pylint: disable=import-outside-toplevel
+
+    ged = tmp_path / "tree.ged"
+    ged.write_text(_GEDCOM_HEAD + body + "0 TRLR\n", encoding="utf-8")
+    entry = _entry(tmp_path, KGKind.GENEALOGY)
+    GenealogyKG(str(entry.repo_path), sources=[ged]).build_graph(wipe=True)
+    adapter = GenealogyKGAdapter(entry)
+    adapter._load()
+    return adapter
+
+
+class TestGenealogyKGAdapterDisplay:
+    """``display()`` degrades to the base card; it never breaks the visualizer.
+
+    Only the Qt2D view calls ``display()`` today, and it gets the card. The
+    Streamlit app builds no Viewport yet (kgrag_priv
+    ``handoffs/kgrag_adapter_display_port.md``), so the drawing path is
+    reached here through stand-ins for the optional render stack.
+    """
+
+    @staticmethod
+    def _viewport(mode=None, backend=None):
+        from kg_rag.viz import DisplayMode, RenderBackend, Viewport
+
+        return Viewport(
+            container=MagicMock(),
+            mode=mode or DisplayMode.SEMANTIC,
+            backend=backend or RenderBackend.STREAMLIT,
+        )
+
+    @staticmethod
+    def _render_stack():
+        streamlit = MagicMock()
+        viz = MagicMock()
+        return {
+            "genealogy_kg.viz": viz,
+            "streamlit": streamlit,
+            "streamlit.components": streamlit.components,
+            "streamlit.components.v1": streamlit.components.v1,
+        }
+
+    def test_display_root_skips_people_with_parents(self, tmp_path):
+        assert _genealogy_adapter(tmp_path, _GEDCOM_FAMILY)._display_root() == "person:I2"
+
+    def test_display_root_is_none_for_an_empty_graph(self, tmp_path):
+        assert _genealogy_adapter(tmp_path, "")._display_root() is None
+
+    def test_non_streamlit_backend_falls_back_to_the_stub(self, tmp_path):
+        from kg_rag.viz import RenderBackend
+
+        adapter = GenealogyKGAdapter(_entry(tmp_path, KGKind.GENEALOGY, with_sqlite=True))
+        viewport = self._viewport(backend=RenderBackend.QT2D)
+        with patch.object(adapter, "_display_stub") as stub:
+            adapter.display(viewport)
+        stub.assert_called_once_with(viewport)
+
+    def test_falls_back_to_the_stub_without_the_viz_extra(self, tmp_path):
+        adapter = GenealogyKGAdapter(_entry(tmp_path, KGKind.GENEALOGY, with_sqlite=True))
+        viewport = self._viewport()
+        with patch.dict("sys.modules", {"genealogy_kg.viz": None}):
+            with patch.object(adapter, "_display_stub") as stub:
+                adapter.display(viewport)
+        stub.assert_called_once_with(viewport)
+
+    def test_semantic_mode_draws_the_pedigree_from_the_root(self, tmp_path):
+        adapter = _genealogy_adapter(tmp_path, _GEDCOM_FAMILY)
+        stack = self._render_stack()
+        with patch.dict("sys.modules", stack):
+            adapter.display(self._viewport())
+        stack["genealogy_kg.viz"].pedigree_figure.assert_called_once()
+        assert stack["genealogy_kg.viz"].pedigree_figure.call_args[0][1] == "person:I2"
+
+    def test_ontological_mode_draws_the_network(self, tmp_path):
+        from kg_rag.viz import DisplayMode
+
+        adapter = _genealogy_adapter(tmp_path, _GEDCOM_FAMILY)
+        stack = self._render_stack()
+        with patch.dict("sys.modules", stack):
+            adapter.display(self._viewport(mode=DisplayMode.ONTOLOGICAL))
+        assert stack["genealogy_kg.viz"].network_html.call_args[1]["root_id"] == "person:I2"
+
+    def test_renders_an_error_card_rather_than_raising(self, tmp_path):
+        adapter = _genealogy_adapter(tmp_path, _GEDCOM_FAMILY)
+        stack = self._render_stack()
+        stack["genealogy_kg.viz"].pedigree_figure.side_effect = RuntimeError("bad chart")
+        viewport = self._viewport()
+        with patch.dict("sys.modules", stack):
+            adapter.display(viewport)  # must not raise
+        assert "bad chart" in viewport.container.error.call_args[0][0]
+
+
+def test_importing_the_adapters_pulls_in_no_render_stack():
+    """Importing kgrag's adapters must not import genealogy-kg or its viz stack.
+
+    Run in a subprocess, because this test environment already has them.
+    """
+    import subprocess
+    import sys
+
+    program = (
+        "import sys;"
+        "import kg_rag.adapters;"
+        "leaked = [m for m in ('genealogy_kg', 'plotly', 'pyvis', 'streamlit') if m in sys.modules];"
+        "print(','.join(leaked))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", program], capture_output=True, text=True, check=True
+    )
+    assert result.stdout.strip() == ""
 
 
 # ---------------------------------------------------------------------------
@@ -1564,18 +1693,27 @@ class TestConnectomeKGAdapterAnalyze:
 
 
 # ---------------------------------------------------------------------------
-# SwiftKGAdapter and TypeScriptKGAdapter (shared CodeModuleKGAdapter)
+# Adapters on the shared ModuleKGAdapter
 # ---------------------------------------------------------------------------
 
 # Node shapes taken from live SwiftKG.query()/pack() against Alamofire and
 # TypeScriptKG against a scratch project, not assumed.
 _CODE_ADAPTERS = [
+    pytest.param(CodeKGAdapter, KGKind.CODE, "pycode_kg", "PyCodeKG", ".pycodekg", id="pycode"),
     pytest.param(SwiftKGAdapter, KGKind.SWIFT, "swift_kg", "SwiftKG", ".swiftkg", id="swift"),
     pytest.param(
         TypeScriptKGAdapter, KGKind.TYPESCRIPT, "tscode_kg", "TypeScriptKG", ".tscodekg", id="ts"
     ),
     # VaultKG is a KGModule with the same constructor and node shape.
     pytest.param(VaultKGAdapter, KGKind.VAULT, "vaultkg", "VaultKG", ".vaultkg", id="vault"),
+    pytest.param(
+        GenealogyKGAdapter,
+        KGKind.GENEALOGY,
+        "genealogy_kg",
+        "GenealogyKG",
+        ".genealogykg",
+        id="genealogy",
+    ),
 ]
 _CODE_NODE = {
     "id": "meth:Source/Core/Request.swift:RequestDelegate.retryRequest",
@@ -1594,7 +1732,7 @@ _CODE_NODE = {
 
 
 @pytest.mark.parametrize(("cls", "kind", "module", "class_name", "store"), _CODE_ADAPTERS)
-class TestCodeModuleKGAdapter:
+class TestModuleKGAdapter:
     def test_unavailable_when_import_fails(self, tmp_path, cls, kind, module, class_name, store):
         entry = _entry(tmp_path, kind, with_sqlite=True)
         with patch.dict("sys.modules", {module: None}):
@@ -1614,14 +1752,12 @@ class TestCodeModuleKGAdapter:
         self, tmp_path, cls, kind, module, class_name, store
     ):
         entry = _entry(tmp_path, kind)
-        fake = MagicMock()
-        with patch.dict("sys.modules", {module: fake}):
-            cls(entry)._load()
-        getattr(fake, class_name).assert_called_once_with(
-            repo_root=str(entry.repo_path),
-            db_path=str(entry.repo_path / store / "graph.sqlite"),
-            vectors_path=str(entry.repo_path / store / "vectors.sqlite"),
-        )
+        adapter = cls(entry)
+        adapter._load()
+        kg = adapter._kg
+        assert type(kg).__name__ == class_name
+        assert Path(kg.db_path) == entry.repo_path / store / "graph.sqlite"
+        assert Path(kg.vectors_path) == entry.repo_path / store / "vectors.sqlite"
 
     def test_query_scores_by_semantic(self, tmp_path, cls, kind, module, class_name, store):
         adapter = cls(_entry(tmp_path, kind, with_sqlite=True))
@@ -1984,70 +2120,6 @@ class TestAgentKGAdapterAnalyze:
 
         report = adapter.analyze()
         assert "Analysis failed" in report
-
-
-class TestAgentKGAdapterWriteInterface:
-    """AgentKG-specific write/assembly methods -- ingest/prune/assemble_context/
-    should_prune/close_session -- unique to AgentKGAdapter among the KGAdapter
-    family since AgentKG is mutated during a session rather than just queried.
-    """
-
-    def test_ingest_delegates_to_kg(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.ingest.return_value = "result"
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        result = adapter.ingest("hello", role="user")
-        assert result == "result"
-        mock_kg.ingest.assert_called_once_with(text="hello", role="user")
-
-    def test_prune_delegates_to_kg(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.prune.return_value = "report"
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        result = adapter.prune(token_budget=1000, window=10)
-        assert result == "report"
-        mock_kg.prune.assert_called_once_with(token_budget=1000, window=10)
-
-    def test_assemble_context_delegates_to_kg(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.assemble_context.return_value = "context block"
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        result = adapter.assemble_context("query", budget=2000)
-        assert result == "context block"
-        mock_kg.assemble_context.assert_called_once_with("query", budget=2000)
-
-    def test_should_prune_delegates_to_kg(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        mock_kg.should_prune.return_value = True
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        assert adapter.should_prune(token_budget=500) is True
-        mock_kg.should_prune.assert_called_once_with(token_budget=500)
-
-    def test_close_session_delegates_when_loaded(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        mock_kg = MagicMock()
-        adapter = AgentKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        adapter.close_session()
-        mock_kg.close_session.assert_called_once()
-
-    def test_close_session_noop_when_not_loaded(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.AGENT)
-        adapter = AgentKGAdapter(entry)
-        adapter.close_session()  # must not raise, self._kg is still None
 
 
 class TestAgentKGAdapterSnapshotMetrics:
@@ -2620,156 +2692,6 @@ def _gutenberg_kg_sys_modules(corpus_module):
     pkg = MagicMock()
     pkg.corpus = corpus_module
     return {"gutenberg_kg": pkg, "gutenberg_kg.corpus": corpus_module}
-
-
-class TestGutenbergKGAdapterCorpusHelpers:
-    def test_corpus_lib_raises_when_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            with pytest.raises(ImportError, match="gutenberg-kg is not installed"):
-                adapter._corpus_lib()
-
-    def test_corpus_lib_returns_module_when_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        mock_corpus_module = MagicMock()
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            assert adapter._corpus_lib() is mock_corpus_module
-
-    def test_registry_defaults_to_home_kgrag(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        assert adapter._registry(None) == Path.home() / ".kgrag" / "registry.sqlite"
-
-    def test_registry_uses_override(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        assert adapter._registry(str(tmp_path / "custom.sqlite")) == tmp_path / "custom.sqlite"
-
-    def test_snapshots_dir(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        assert adapter._snapshots_dir() == entry.repo_path / "corpus" / ".snapshots"
-
-
-class TestGutenbergKGAdapterCorpusStatus:
-    def test_returns_error_when_gutenberg_kg_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            status = adapter.corpus_status()
-        assert status["available"] is False
-        assert "not installed" in status["error"]
-
-    def test_returns_error_when_registry_missing(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        mock_corpus_module = MagicMock()
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            status = adapter.corpus_status(registry_path=str(tmp_path / "missing.sqlite"))
-        assert status["available"] is False
-        assert "Registry not found" in status["error"]
-
-    def test_returns_status_dict_on_success(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        registry = tmp_path / "registry.sqlite"
-        registry.touch()
-        mock_corpus_module = MagicMock()
-        mock_corpus_module.corpus_status.return_value = {"kind": "corpus_status", "available": True}
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            status = adapter.corpus_status(registry_path=str(registry))
-        assert status == {"kind": "corpus_status", "available": True}
-        mock_corpus_module.corpus_status.assert_called_once_with(
-            registry, entry.repo_path, entry.repo_path / "corpus"
-        )
-
-    def test_returns_error_dict_on_exception(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        registry = tmp_path / "registry.sqlite"
-        registry.touch()
-        mock_corpus_module = MagicMock()
-        mock_corpus_module.corpus_status.side_effect = RuntimeError("boom")
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            status = adapter.corpus_status(registry_path=str(registry))
-        assert status["available"] is False
-        assert "boom" in status["error"]
-
-
-class TestGutenbergKGAdapterSnapshots:
-    def test_snapshot_save_raises_import_error(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            with pytest.raises(ImportError):
-                adapter.snapshot_save()
-
-    def test_snapshot_save_raises_file_not_found_when_registry_missing(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        mock_corpus_module = MagicMock()
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            with pytest.raises(FileNotFoundError):
-                adapter.snapshot_save(registry_path=str(tmp_path / "missing.sqlite"))
-
-    def test_snapshot_save_returns_saved_snapshot(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        registry = tmp_path / "registry.sqlite"
-        registry.touch()
-        mock_corpus_module = MagicMock()
-        mock_corpus_module.snapshot_save.return_value = (None, {"timestamp": "now"})
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            snap = adapter.snapshot_save(registry_path=str(registry))
-        assert snap == {"timestamp": "now"}
-
-    def test_snapshot_list_returns_empty_when_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            assert adapter.snapshot_list() == []
-
-    def test_snapshot_list_delegates_to_corpus_lib(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        mock_corpus_module = MagicMock()
-        mock_corpus_module.snapshot_list.return_value = [{"timestamp": "t1"}]
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            result = adapter.snapshot_list()
-        assert result == [{"timestamp": "t1"}]
-
-    def test_snapshot_show_returns_empty_when_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            assert adapter.snapshot_show() == {}
-
-    def test_snapshot_show_delegates_to_corpus_lib(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        mock_corpus_module = MagicMock()
-        mock_corpus_module.snapshot_show.return_value = {"timestamp": "t1"}
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            result = adapter.snapshot_show("t1")
-        assert result == {"timestamp": "t1"}
-
-    def test_snapshot_diff_returns_error_when_not_installed(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", {"gutenberg_kg": None}):
-            result = adapter.snapshot_diff()
-        assert "error" in result
-
-    def test_snapshot_diff_delegates_to_corpus_lib(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.GUTENBERG)
-        mock_corpus_module = MagicMock()
-        mock_corpus_module.snapshot_diff.return_value = {"a": "s1", "b": "s2", "totals": {}}
-        adapter = GutenbergKGAdapter(entry)
-        with patch.dict("sys.modules", _gutenberg_kg_sys_modules(mock_corpus_module)):
-            result = adapter.snapshot_diff("s1", "s2")
-        assert result == {"a": "s1", "b": "s2", "totals": {}}
 
 
 # ---------------------------------------------------------------------------

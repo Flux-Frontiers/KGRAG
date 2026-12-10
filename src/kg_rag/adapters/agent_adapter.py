@@ -1,9 +1,8 @@
 """agent_adapter.py — KGAdapter wrapping the agent_kg package.
 
-AgentKG is unique among adapters: it is mutated during a session (ingest/prune)
-in addition to being queried (query/pack/assemble_context). The adapter exposes
-both read and write operations through the standard KGAdapter contract plus
-AgentKG-specific extension methods.
+AgentKG is written during a session (ingest, prune), but those writes go
+through ``agent_kg`` itself. This adapter is read-only, like every other: it
+serves the conversation graph through the standard KGAdapter contract.
 
 Storage layout (auto-created on first use)::
 
@@ -34,13 +33,7 @@ from kg_rag.primitives import CrossHit, CrossSnippet, KGEntry, KGKind, QueryScop
 class AgentKGAdapter(KGAdapter):
     """Adapter wrapping ``agent_kg.AgentKG`` — live conversational memory graph.
 
-    Unlike static KGs (CodeKG, DocKG), AgentKG is written during a session.
-    The adapter exposes both the standard KGAdapter read contract and three
-    write/assembly methods unique to AgentKG:
-
-    - :meth:`ingest` — add a conversation turn (Phase 1)
-    - :meth:`prune` — run KG Context Pruning (Phase 3)
-    - :meth:`assemble_context` — assemble token-budgeted context (Phase 2)
+    Reads only; ingest, prune and context assembly are ``agent_kg``'s own.
 
     :param entry: KGEntry with ``kind=KGKind.AGENT``.
                   ``entry.metadata["person_id"]`` sets the UserProfile identity.
@@ -181,62 +174,6 @@ class AgentKGAdapter(KGAdapter):
             return self._kg.analyze()
         except Exception as exc:  # pylint: disable=broad-exception-caught
             return f"# AgentKG Analysis\n\nAnalysis failed: {exc}"
-
-    # ------------------------------------------------------------------
-    # AgentKG-specific write/assembly interface
-    # ------------------------------------------------------------------
-
-    def ingest(self, text: str, role: str = "user") -> Any:
-        """Add a conversation turn to the AgentKG graph (Phase 1).
-
-        :param text: Raw turn text.
-        :param role: ``"user"`` or ``"assistant"``.
-        :return: :class:`~agent_kg.ingest.IngestResult` with created nodes.
-        """
-        self._load()
-        return self._kg.ingest(text=text, role=role)
-
-    def prune(self, token_budget: int | None = None, window: int = 20) -> Any:
-        """Execute KG Context Pruning (Phase 3).
-
-        Compresses old Turn subgraphs into dense Summary nodes.
-
-        :param token_budget: Optional token budget trigger.
-        :param window: Number of most-recent turns to keep verbatim.
-        :return: :class:`~agent_kg.schema.PruneReport`.
-        """
-        self._load()
-        return self._kg.prune(token_budget=token_budget, window=window)
-
-    def assemble_context(self, query: str, budget: int = 4000) -> str:
-        """Assemble a token-budgeted context block from the conversation graph.
-
-        Defeats context rot by combining:
-        - Semantically relevant summaries (compressed old context)
-        - Open tasks (commitment preservation)
-        - Semantically relevant past turns
-        - Verbatim recent turns
-
-        :param query: Current query for semantic retrieval.
-        :param budget: Approximate token budget.
-        :return: Markdown-formatted context string.
-        """
-        self._load()
-        return self._kg.assemble_context(query, budget=budget)
-
-    def should_prune(self, token_budget: int | None = None) -> bool:
-        """Return True if the graph is ready for a pruning pass.
-
-        :param token_budget: Optional token budget for trigger calculation.
-        :return: True if cold subgraph is large enough to prune.
-        """
-        self._load()
-        return self._kg.should_prune(token_budget=token_budget)
-
-    def close_session(self) -> None:
-        """Record end_time for the current session."""
-        if self._kg is not None:
-            self._kg.close_session()
 
     # ------------------------------------------------------------------
     # Snapshot support
