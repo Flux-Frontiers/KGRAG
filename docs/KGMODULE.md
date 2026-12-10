@@ -233,83 +233,34 @@ hooks work:
 
 ## KGRAG Integration
 
-A `KGModule` instance integrates with the KGRAG federation layer via a
-`KGAdapter` shim.  The adapter wraps the 5-method `KGAdapter` contract
-(`is_available`, `query`, `pack`, `stats`, `analyze`) and delegates to this
-module.
+kgrag federates a `KGModule` through `ModuleKGAdapter`
+(`src/kg_rag/adapters/_module_adapter.py`). It builds the KG with the root
+as the first positional argument and `db_path` / `vectors_path` as keywords
+(the constructor contract in `kg_utils.contract`), and maps the module's
+query and pack nodes to `CrossHit` and `CrossSnippet`. A new kind needs only
+a subclass that names the package, the class and the kind:
 
 ```python
 # In src/kg_rag/adapters/my_adapter.py
-from kg_rag.adapters.base import KGAdapter
-from kg_rag.primitives import CrossHit, CrossSnippet, KGEntry, KGKind
-from my_kg import MyKG
+from kg_rag.adapters._module_adapter import ModuleKGAdapter
+from kg_rag.primitives import KGKind
 
 
-class MyKGAdapter(KGAdapter):
+class MyKGAdapter(ModuleKGAdapter):
+    """Adapter for MyKG.
 
-    def __init__(self, entry: KGEntry) -> None:
-        super().__init__(entry)
-        self._kg: MyKG | None = None
+    :param entry: KGEntry with ``kind=KGKind.MY``.
+    """
 
-    def _load(self) -> None:
-        if self._kg is not None:
-            return
-        self._kg = MyKG(
-            repo_root=self.entry.repo_path,
-            db_path=self.entry.sqlite_path,
-            vectors_path=self.entry.vectors_path,
-        )
-
-    def is_available(self) -> bool:
-        try:
-            import my_kg  # noqa: F401
-            return self.entry.is_built
-        except ImportError:
-            return False
-
-    def query(self, q: str, k: int = 8) -> list[CrossHit]:
-        self._load()
-        result = self._kg.query(q, k=k)
-        return [
-            CrossHit(
-                kg_name=self.entry.name,
-                kg_kind=KGKind.DOC,
-                node_id=n["node_id"],
-                name=n["name"],
-                kind=n["kind"],
-                score=n["score"],
-                summary=n.get("docstring", ""),
-                source_path=n.get("source_path", ""),
-            )
-            for n in result.nodes
-        ]
-
-    def pack(self, q: str, k: int = 8, context: int = 5) -> list[CrossSnippet]:
-        self._load()
-        pack = self._kg.pack(q, k=k, context=context)
-        return [
-            CrossSnippet(
-                kg_name=self.entry.name,
-                kg_kind=KGKind.DOC,
-                node_id=s.node_id,
-                source_path=s.source_path,
-                content=s.content,
-                score=s.score,
-                lineno=s.lineno,
-                end_lineno=s.end_lineno,
-            )
-            for s in pack.snippets
-        ]
-
-    def stats(self) -> dict:
-        self._load()
-        s = self._kg.stats()
-        return {"kind": self._kg.kind(), "node_count": s.node_count, "edge_count": s.edge_count}
-
-    def analyze(self) -> str:
-        self._load()
-        return self._kg.analyze()
+    kg_kind = KGKind.MY
+    module_name = "my_kg"
+    class_name = "MyKG"
+    dist_name = "my-kg"
 ```
+
+Override a method only where the KG differs. `ConnectomeKGAdapter`
+overrides `pack()` because connectome nodes have no source span, and
+`GenealogyKGAdapter` adds person and family counts to `stats()`.
 
 See [ADAPTER_SPEC.md](ADAPTER_SPEC.md) (in the KGRAG repo) for the full adapter
 contract and checklist.
@@ -334,7 +285,7 @@ contract and checklist.
   - [ ] `test_query.py` — semantic and structural query results
   - [ ] `test_pack.py` — snippet content and line numbers
   - [ ] `test_snapshots.py` — save, list, diff round-trip
-- [ ] Create `KGAdapter` shim in KGRAG (or use `module.make_adapter()` when available)
+- [ ] Subclass `ModuleKGAdapter` in KGRAG (see KGRAG Integration above)
 - [ ] Register in `make_adapter()` factory (`adapters/__init__.py`)
 - [ ] Document in KGRAG `docs/ADAPTER_SPEC.md` KG Module Catalog table
 

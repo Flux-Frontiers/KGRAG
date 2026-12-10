@@ -6,7 +6,7 @@ Adapter wrapping the doc_kg.DocKG class.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 from kg_rag.adapters.base import KGAdapter, node_metadata
 from kg_rag.primitives import CrossHit, CrossSnippet, KGEntry, KGKind, QueryScope
@@ -19,6 +19,11 @@ class DocKGAdapter(KGAdapter):
     """
 
     supports_scope = True
+    kg_kind: ClassVar[KGKind] = KGKind.DOC
+    #: Store directory under the corpus root when the entry records no db path.
+    store_dir: ClassVar[str] = ".dockg"
+    #: Name used in the analysis report's heading.
+    title: ClassVar[str] = "DocKG"
 
     def __init__(self, entry: KGEntry, embedder=None) -> None:
         super().__init__(entry, embedder=embedder)
@@ -40,7 +45,7 @@ class DocKGAdapter(KGAdapter):
         vectors = str(entry.vectors_path) if entry.vectors_path else None
         self._kg = DocKG(
             corpus_root=str(entry.repo_path),
-            db_path=sqlite or str(entry.repo_path / ".dockg" / "graph.sqlite"),
+            db_path=sqlite or str(entry.repo_path / self.store_dir / "graph.sqlite"),
             vectors_path=vectors,
             embedder=self._embedder,
         )
@@ -91,7 +96,7 @@ class DocKGAdapter(KGAdapter):
             hits.append(
                 CrossHit(
                     kg_name=self.entry.name,
-                    kg_kind=KGKind.DOC,
+                    kg_kind=self.kg_kind,
                     node_id=node["id"],
                     name=node.get("name") or node.get("title", ""),
                     kind=node.get("kind", "chunk"),
@@ -137,7 +142,7 @@ class DocKGAdapter(KGAdapter):
             snippets.append(
                 CrossSnippet(
                     kg_name=self.entry.name,
-                    kg_kind=KGKind.DOC,
+                    kg_kind=self.kg_kind,
                     node_id=node["id"],
                     source_path=node.get("file_path") or "",
                     content=text,
@@ -168,7 +173,7 @@ class DocKGAdapter(KGAdapter):
             stats = result.get("stats", {})
             cov = result.get("semantic_coverage", {})
             lines: list[str] = [
-                "# DocKG Analysis Report",
+                f"# {self.title} Analysis Report",
                 "",
                 f"**KG:** `{self.entry.name}`  |  **corpus:** `{self.entry.repo_path}`",
                 "",
@@ -224,7 +229,7 @@ class DocKGAdapter(KGAdapter):
 
             return "\n".join(lines)
         except Exception as exc:  # pylint: disable=broad-exception-caught
-            return f"# DocKG Analysis\n\nAnalysis failed: {exc}\n"
+            return f"# {self.title} Analysis\n\nAnalysis failed: {exc}\n"
 
     def _collect_snapshot_metrics(self) -> dict[str, Any]:
         """Return doc-specific metrics for the snapshot."""

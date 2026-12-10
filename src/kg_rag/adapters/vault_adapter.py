@@ -5,7 +5,7 @@ own wikilinks, embeds, headings, tags and typed links, parsed rather than
 extracted by a model. VaultKG subclasses ``kg_utils.pipeline.KGModule`` with
 the constructor and node shape the code modules use (score under
 ``relevance``, source span under ``snippet``), so it rides the shared
-:class:`~kg_rag.adapters._code_module_adapter.CodeModuleKGAdapter`.
+:class:`~kg_rag.adapters._module_adapter.ModuleKGAdapter`.
 
 Notes carry the fleet temporal keys when their frontmatter has ``date`` or
 ``created``, and every hit passes its node metadata through, so a
@@ -19,11 +19,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from kg_rag.adapters._code_module_adapter import CodeModuleKGAdapter
+from kg_rag.adapters._module_adapter import ModuleKGAdapter
 from kg_rag.primitives import KGKind
 
 
-class VaultKGAdapter(CodeModuleKGAdapter):
+class VaultKGAdapter(ModuleKGAdapter):
     """Adapter for VaultKG (Markdown / Obsidian vault knowledge graphs).
 
     :param entry: KGEntry with ``kind=KGKind.VAULT``.
@@ -33,7 +33,6 @@ class VaultKGAdapter(CodeModuleKGAdapter):
     module_name = "vaultkg"
     class_name = "VaultKG"
     dist_name = "vault-kg"
-    store_dir = ".vaultkg"
 
     def stats(self) -> dict[str, Any]:
         """Standard envelope plus note, heading, tag and unresolved-link counts.

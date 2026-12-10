@@ -1,11 +1,12 @@
-"""_code_module_adapter.py -- shared KGAdapter for the tree-sitter code KGs.
+"""_module_adapter.py -- shared KGAdapter for every ``KGModule``-based KG.
 
-``swift_kg.SwiftKG`` and ``tscode_kg.TypeScriptKG`` are ports of PyCodeKG to
-other languages. Both subclass ``kg_utils.pipeline.KGModule``, take the same
-``repo_root`` / ``db_path`` / ``vectors_path`` constructor, and return nodes
-of the same shape (score under ``relevance``, source span under ``snippet``).
-The per-language adapters differ only in which package they import and which
-``KGKind`` they report, so they are thin subclasses of this one.
+PyCodeKG, SwiftKG, TypeScriptKG, VaultKG, ConnectomeKG and GenealogyKG all
+subclass ``kg_utils.pipeline.KGModule``. They take the root as their first
+positional argument with ``db_path`` / ``vectors_path`` (see
+``kg_utils.contract``) and return nodes of the same shape: score under
+``relevance``, source span under ``snippet``. Their adapters differ only in
+which package they import and which ``KGKind`` they report, so they are thin
+subclasses of this one, overriding a method only where the KG itself differs.
 
 Author: Eric G. Suchanek, PhD
 License: Elastic 2.0
@@ -27,18 +28,19 @@ def _semantic(node: dict[str, Any]) -> float:
 
     ``relevance["score"]`` is normalised so the top hit of every query reads
     1.0, whatever its real relevance. That makes it useless for a semantic
-    floor and for ranking one KG's hits against another's, so the code
-    adapters use ``relevance["semantic"]``, as ``CodeKGAdapter`` does.
+    floor and for ranking one KG's hits against another's, so these adapters
+    use ``relevance["semantic"]``.
     """
     relevance = node.get("relevance") or {}
     return float(relevance.get("semantic", relevance.get("score", 0.0)))
 
 
-class CodeModuleKGAdapter(KGAdapter):
-    """Adapter for a ``KGModule``-based code KG in a language other than Python.
+class ModuleKGAdapter(KGAdapter):
+    """Adapter for a KG built on ``kg_utils.pipeline.KGModule``.
 
-    Subclasses set :attr:`kg_kind`, :attr:`module_name`, :attr:`class_name`,
-    :attr:`dist_name` and :attr:`store_dir`.
+    Subclasses set :attr:`kg_kind`, :attr:`module_name`, :attr:`class_name`
+    and :attr:`dist_name`. A path the registry entry does not record is
+    passed as ``None``, so the KG derives it from its own default directory.
 
     :param entry: KGEntry whose kind is the subclass's :attr:`kg_kind`.
     """
@@ -47,7 +49,6 @@ class CodeModuleKGAdapter(KGAdapter):
     module_name: ClassVar[str]
     class_name: ClassVar[str]
     dist_name: ClassVar[str]
-    store_dir: ClassVar[str]
 
     def __init__(self, entry: KGEntry, embedder=None) -> None:
         super().__init__(entry, embedder=embedder)
@@ -63,16 +64,14 @@ class CodeModuleKGAdapter(KGAdapter):
                 f"{self.dist_name} is not installed. Install it with: pip install {self.dist_name}"
             ) from exc
         entry = self.entry
-        store = entry.repo_path / self.store_dir
         self._kg = getattr(module, self.class_name)(
-            repo_root=str(entry.repo_path),
-            db_path=str(entry.sqlite_path) if entry.sqlite_path else str(store / "graph.sqlite"),
-            vectors_path=(
-                str(entry.vectors_path) if entry.vectors_path else str(store / "vectors.sqlite")
-            ),
+            str(entry.repo_path),
+            db_path=str(entry.sqlite_path) if entry.sqlite_path else None,
+            vectors_path=str(entry.vectors_path) if entry.vectors_path else None,
         )
         if self._embedder is not None:
-            # Inject before KGModule.index is first touched, as CodeKGAdapter does.
+            # Inject before KGModule.index is first touched, so the lazy init
+            # in KGModule.embedder never fires and the shared backend is used.
             self._kg._embedder = self._embedder
 
     def is_available(self) -> bool:
@@ -94,18 +93,18 @@ class CodeModuleKGAdapter(KGAdapter):
         semantic_floor: float = 0.0,
         scope: QueryScope | None = None,
     ) -> list[CrossHit]:
-        """Query the code graph and return ranked hits.
+        """Query the graph and return ranked hits.
 
         :param q: Natural-language query string.
         :param k: Number of results to return.
-        :param min_score: Minimum semantic score; hits below this are dropped.
+        :param min_score: Minimum semantic score; seeds and hits below it are dropped.
         :param semantic_floor: If the best hit's semantic score is below this
             value the entire result set is discarded.
-        :param scope: Unused; code nodes carry no dates.
+        :param scope: Unused; the orchestrator post-filters dated hits.
         :return: List of CrossHit objects ranked by score.
         """
         self._load()
-        nodes = list(self._kg.query(q, k=k).nodes)[:k]
+        nodes = list(self._kg.query(q, k=k, min_score=min_score).nodes)[:k]
         if semantic_floor > 0.0 and nodes and _semantic(nodes[0]) < semantic_floor:
             return []
         hits = []
@@ -136,14 +135,14 @@ class CodeModuleKGAdapter(KGAdapter):
         semantic_floor: float = 0.0,
         scope: QueryScope | None = None,
     ) -> list[CrossSnippet]:
-        """Return source snippets for matching code nodes.
+        """Return source snippets for matching nodes.
 
         :param q: Natural-language query string.
         :param k: Number of snippets to return.
         :param context: Lines of context around each definition.
         :param semantic_floor: If the best snippet's semantic score is below
             this value the entire result set is discarded.
-        :param scope: Unused; code nodes carry no dates.
+        :param scope: Unused; the orchestrator post-filters dated hits.
         :return: List of CrossSnippet objects.
         """
         self._load()
@@ -186,6 +185,7 @@ class CodeModuleKGAdapter(KGAdapter):
                 "total_edges": s.get("total_edges", 0),
                 "meaningful_nodes": s.get("meaningful_nodes", 0),
                 "node_counts": s.get("node_counts", {}),
+                "edge_counts": s.get("edge_counts", {}),
             }
         except Exception:  # pylint: disable=broad-exception-caught
             return {}

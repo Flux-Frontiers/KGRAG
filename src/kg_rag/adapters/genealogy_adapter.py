@@ -1,8 +1,10 @@
 """genealogy_adapter.py -- KGAdapter for GenealogyKG.
 
-Wraps the ``genealogy_kg.GenealogyKG`` class. Surfaces a genealogical
-knowledge graph -- people, families, events, places and sources built from a
-GEDCOM file -- through the standard KGRAG federation interface.
+Wraps the ``genealogy_kg.GenealogyKG`` class through the shared
+:class:`~kg_rag.adapters._module_adapter.ModuleKGAdapter`. Surfaces a
+genealogical knowledge graph -- people, families, events, places and sources
+built from a GEDCOM file -- through the standard KGRAG federation interface,
+and draws it in the visualizer as a descent chart or a family network.
 
 Author: Eric G. Suchanek, PhD
 License: Elastic 2.0
@@ -12,156 +14,108 @@ from __future__ import annotations
 
 from typing import Any
 
-from kg_rag.adapters.base import KGAdapter, node_metadata
-from kg_rag.primitives import CrossHit, CrossSnippet, KGEntry, KGKind, QueryScope
+from kg_utils.stats import flat_stats
+
+from kg_rag.adapters._module_adapter import ModuleKGAdapter
+from kg_rag.primitives import KGKind
+from kg_rag.viz import DisplayMode, RenderBackend, Viewport
 
 
-class GenealogyKGAdapter(KGAdapter):
+class GenealogyKGAdapter(ModuleKGAdapter):
     """Adapter wrapping the ``genealogy_kg.GenealogyKG`` class.
 
     :param entry: KGEntry with ``kind=KGKind.GENEALOGY``.
     """
 
-    def __init__(self, entry: KGEntry, embedder=None) -> None:
-        super().__init__(entry, embedder=embedder)
-        self._kg: Any = None
+    kg_kind = KGKind.GENEALOGY
+    module_name = "genealogy_kg"
+    class_name = "GenealogyKG"
+    dist_name = "genealogy-kg"
 
-    def _load(self) -> None:
-        if self._kg is not None:
+    def stats(self) -> dict[str, Any]:
+        """Standard envelope plus person and family counts.
+
+        :return: The shared envelope from the base adapter, with
+            ``person_count`` and ``family_count``.
+        """
+        s = super().stats()
+        if "error" in s:
+            return s
+        by_kind = s.get("nodes", {}).get("by_kind", {})
+        s["person_count"] = by_kind.get("person", 0)
+        s["family_count"] = by_kind.get("family", 0)
+        return s
+
+    def _display_root(self) -> str | None:
+        """Return the person a family tree should be rooted at.
+
+        The first person with no known parents -- a progenitor, which is what
+        a descent chart wants at its top. Store order is GEDCOM file order, so
+        the choice is deterministic for a given file.
+
+        :return: A ``person:`` node id, or ``None`` when the graph has nobody.
+        """
+        people = self._kg.store.query_nodes(kinds=["person"])
+        if not people:
+            return None
+        for person in people:
+            if not self._kg.store.callers_of(person["id"], rel="PARENT_OF"):
+                return str(person["id"])
+        return str(people[0]["id"])
+
+    def display(self, viewport: Viewport) -> None:
+        """Render the genealogy graph into a KGRAG viewport.
+
+        ``SEMANTIC`` draws the descent chart from a progenitor, and
+        ``ONTOLOGICAL`` draws the person/family network. Both need
+        genealogy-kg's ``viz`` extra; without it, or on a non-Streamlit
+        backend, this falls back to the base placeholder card.
+
+        :param viewport: The display region to render into. Never raises; a
+            failure renders an error card inside the viewport instead.
+        """
+        if viewport.backend != RenderBackend.STREAMLIT:
+            self._display_stub(viewport)
             return
         try:
-            from genealogy_kg import GenealogyKG  # pylint: disable=import-outside-toplevel
-        except ImportError as exc:
-            raise ImportError(
-                "genealogy-kg is not installed. Install it with: pip install genealogy-kg"
-            ) from exc
-        entry = self.entry
-        self._kg = GenealogyKG(
-            repo_root=str(entry.repo_path),
-            db_path=str(entry.sqlite_path) if entry.sqlite_path else None,
-            vectors_path=str(entry.vectors_path) if entry.vectors_path else None,
-        )
+            # pylint: disable=import-outside-toplevel
+            import streamlit as st
+            import streamlit.components.v1 as components
+            from genealogy_kg import viz as render
 
-    def is_available(self) -> bool:
-        """Return True if genealogy_kg is importable and the DB is built.
+            # pylint: enable=import-outside-toplevel
+            self._load()
+            root = viewport.metadata.get("root_id") or self._display_root()
+            if root is None:
+                with viewport.container:
+                    st.info(f"`{self.entry.name}` holds no people to draw.")
+                return
 
-        :return: True if this adapter can serve queries.
-        """
-        try:
-            import genealogy_kg  # noqa: F401  # pylint: disable=import-outside-toplevel
-
-            return self.entry.is_built
+            height = viewport.height or 600
+            with viewport.container:
+                if viewport.mode == DisplayMode.ONTOLOGICAL:
+                    components.html(
+                        render.network_html(self._kg.store, root_id=root, height=f"{height}px"),
+                        height=height,
+                    )
+                else:
+                    st.plotly_chart(
+                        render.pedigree_figure(self._kg.store, root),
+                        use_container_width=True,
+                    )
         except ImportError:
-            return False
-
-    @staticmethod
-    def _score(node: dict[str, Any]) -> float:
-        # Raw cosine similarity, as the code and connectome adapters use.
-        # kg_utils.pipeline also reports a reranked "score" under
-        # "relevance", but it is normalised so every query's top hit reads
-        # 1.0, which made semantic_floor a no-op here.
-        relevance = node.get("relevance") or {}
-        return float(relevance.get("semantic", relevance.get("score", 0.0)))
-
-    def query(
-        self,
-        q: str,
-        k: int = 8,
-        min_score: float = 0.0,
-        semantic_floor: float = 0.0,
-        scope: QueryScope | None = None,
-    ) -> list[CrossHit]:
-        """Query the genealogy graph and return ranked hits.
-
-        :param q: Natural-language query string.
-        :param k: Number of results to return.
-        :param min_score: Minimum relevance score; hits below this are dropped.
-        :param semantic_floor: If the best hit's score is below this value the
-            entire result set is discarded.
-        :return: List of CrossHit objects ranked by score.
-        """
-        self._load()
-        nodes = list(self._kg.query(q, k=k).nodes)[:k]
-        if semantic_floor > 0.0 and nodes and self._score(nodes[0]) < semantic_floor:
-            return []
-        hits = []
-        for n in nodes:
-            score = self._score(n)
-            if score < min_score:
-                continue
-            hits.append(
-                CrossHit(
-                    kg_name=self.entry.name,
-                    kg_kind=KGKind.GENEALOGY,
-                    node_id=n.get("id", ""),
-                    name=n.get("name", ""),
-                    kind=n.get("kind", ""),
-                    score=score,
-                    summary=n.get("docstring", ""),
-                    source_path=n.get("module_path", ""),
-                    metadata=node_metadata(n),
-                )
-            )
-        return hits
-
-    def pack(
-        self,
-        q: str,
-        k: int = 8,
-        context: int = 5,
-        semantic_floor: float = 0.0,
-        scope: QueryScope | None = None,
-    ) -> list[CrossSnippet]:
-        """Return GEDCOM record snippets for matching genealogy nodes.
-
-        :param q: Natural-language query string.
-        :param k: Number of snippets to return.
-        :param context: Lines of context around the matched record.
-        :param semantic_floor: If the best snippet's score is below this value
-            the entire result set is discarded.
-        :return: List of CrossSnippet objects.
-        """
-        self._load()
-        # The per-node snippet lives at node["snippet"] (path/start/end/text);
-        # SnippetPack.snippets is always [] on kg_utils.pipeline's current
-        # KGModule.pack() -- see the note in _score() above.
-        nodes = [n for n in self._kg.pack(q, k=k, context=context).nodes if n.get("snippet")]
-        if semantic_floor > 0.0 and nodes and self._score(nodes[0]) < semantic_floor:
-            return []
-        snippets = []
-        for n in nodes:
-            snippet = n["snippet"]
-            snippets.append(
-                CrossSnippet(
-                    kg_name=self.entry.name,
-                    kg_kind=KGKind.GENEALOGY,
-                    node_id=n.get("id", ""),
-                    source_path=n.get("module_path", ""),
-                    lineno=snippet.get("start"),
-                    end_lineno=snippet.get("end"),
-                    content=snippet.get("text", ""),
-                    score=self._score(n),
-                    metadata=node_metadata(n),
-                )
-            )
-        return snippets
-
-    def analyze(self) -> str:
-        """Run analysis on this GenealogyKG instance.
-
-        :return: Markdown-formatted analysis report.
-        """
-        self._load()
-        try:
-            return self._kg.analyze()
+            self._display_stub(viewport)
         except Exception as exc:  # pylint: disable=broad-exception-caught
-            return f"# GenealogyKG Analysis\n\nAnalysis failed: {exc}\n"
+            try:
+                viewport.container.error(f"GenealogyKG display failed: {exc}")
+            except Exception:  # pylint: disable=broad-exception-caught
+                pass
 
     def _collect_snapshot_metrics(self) -> dict[str, Any]:
         """Return genealogy-specific metrics for the snapshot."""
         try:
             self._load()
-            s = self._kg.stats()
+            s = flat_stats(self.fleet_stats())
             counts = s.get("node_counts", {})
             return {
                 "total_nodes": s.get("total_nodes", 0),
