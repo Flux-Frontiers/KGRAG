@@ -1567,21 +1567,21 @@ dev = ["coverage", "mypy", "pytest", "ruff"]
 
 [[package]]
 name = "genealogy-kg"
-version = "0.8.0"
+version = "0.9.0"
 description = "KGModule for genealogical knowledge graphs built from GEDCOM files"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "genealogy_kg-0.8.0-py3-none-any.whl", hash = "sha256:2145d01da18ae7b5e2b9bbbd4e20700cc9a699015d73e2057be70b7934365820"},
-    {file = "genealogy_kg-0.8.0.tar.gz", hash = "sha256:55675b65523fa0edbad1822cb30c2ccde0f6926a98bcb1c2a68eabf35e347ca5"},
+    {file = "genealogy_kg-0.9.0-py3-none-any.whl", hash = "sha256:25b7081c9f9fc159e61ec91844485dc2022b2817a3fb90542c651ea06358ed30"},
+    {file = "genealogy_kg-0.9.0.tar.gz", hash = "sha256:b37388e1e8cc617e368dd5174a8b8e31906c6a972a97bcd0b1aa6ee91a8027a1"},
 ]
 markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
 ged4py = ">=0.5.2"
-kgmodule-utils = {version = ">=0.32.0", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 
 [package.extras]
 adapter = ["kg-rag (>=0.17.0)"]
@@ -4408,25 +4408,25 @@ markers = {main = "extra == \"connectome\" or extra == \"all\" or extra == \"viz
 
 [[package]]
 name = "pycode-kg"
-version = "0.30.0"
+version = "0.31.0"
 description = "A tool to build a searchable knowledge graph from Python repositories"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "pycode_kg-0.30.0-py3-none-any.whl", hash = "sha256:f0e6f1eb7cc2ace5b0bfd3d5ce3fc3947c851efad7ca0c9938c95aad8d55ed23"},
-    {file = "pycode_kg-0.30.0.tar.gz", hash = "sha256:d03dd7bc62e19d3201903743367249fe16434f0ae25e809cac298dab935566a0"},
+    {file = "pycode_kg-0.31.0-py3-none-any.whl", hash = "sha256:ea516ee1eb239e86dd1ee323e69c55c086b16712790245e81be7f16d03d1d471"},
+    {file = "pycode_kg-0.31.0.tar.gz", hash = "sha256:42685d7da1bc4384891f1a1911c240bdfd9b37e221a0a7478eb669ec686891ad"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.32.0", extras = ["mcp", "semantic", "viz3d"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "semantic", "viz3d"]}
 networkx = ">=3.0"
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 rich = ">=14.3.3,<15"
-sentence-transformers = ">=5.4.1"
+sentence-transformers = ">=5.4.1,<6"
 sqlite-vec = "0.1.9"
 starlette = ">=0.49.1,<1.4.0"
 torch = ">=2.5.1"
@@ -6161,20 +6161,20 @@ sql = ["SQLAlchemy (>=2.0.0)"]
 
 [[package]]
 name = "swift-kg"
-version = "0.5.1"
+version = "0.6.0"
 description = "Knowledge graph for Swift codebases -- AST extraction, hybrid semantic+structural search"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "swift_kg-0.5.1-py3-none-any.whl", hash = "sha256:0249b6f31b8e80c1659acab0dc9b8e9ff7211316bbf27dc068ce5b42cd6e0de4"},
-    {file = "swift_kg-0.5.1.tar.gz", hash = "sha256:8bf1ab5306db4ee81e741fa9574ad6104b9261a213c9e2d5af2a1ee05e40117d"},
+    {file = "swift_kg-0.6.0-py3-none-any.whl", hash = "sha256:7066d2004acbed596f038f43915b63a30fb5723b4e76ce050bb060c30fd79a76"},
+    {file = "swift_kg-0.6.0.tar.gz", hash = "sha256:d83938cc90ff1a1548d4a4d62f41d404abb85c1a51afba43afb419f446d0a758"},
 ]
 markers = {main = "extra == \"swift\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.1", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 networkx = ">=3.0"
 rich = ">=14.3.3,<15"
 tree-sitter = ">=0.25.0"
@@ -6850,20 +6850,20 @@ files = [
 
 [[package]]
 name = "tscode-kg"
-version = "0.8.2"
+version = "0.9.0"
 description = "Knowledge graph for TypeScript/JavaScript codebases — AST extraction, hybrid semantic+structural search"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "tscode_kg-0.8.2-py3-none-any.whl", hash = "sha256:0dc44395d5b857762ab17e51eba442b25d4d8fbe1e31e010cbf6e15474ab7c39"},
-    {file = "tscode_kg-0.8.2.tar.gz", hash = "sha256:7a395d299ced993641cab03b146168a1f42234e9e0210095e162dcb75572c8de"},
+    {file = "tscode_kg-0.9.0-py3-none-any.whl", hash = "sha256:77318f05cc26af2540edc0391dbe9c4bfdb93dde0e2449ccdc46011a8926bf03"},
+    {file = "tscode_kg-0.9.0.tar.gz", hash = "sha256:f5015b60ba270d6933f94b1f1881465ac09fc99464c4d7c761bfbd6b9c4625e1"},
 ]
 markers = {main = "extra == \"typescript\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.29.0", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.35.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 networkx = ">=3.0"
 rich = ">=14.3.3,<15"
 tree-sitter = ">=0.25.0"
@@ -7434,4 +7434,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "9c7ca704297c033f5377a000a3314f2a4264870c0f3c1767493c38fb82e72673"
+content-hash = "c533c3b1e5a13d7c2a354dbfe3b90777e3e388c8ba094e5af37942746ee71fe2"
