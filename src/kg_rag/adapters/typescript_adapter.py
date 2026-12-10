@@ -24,4 +24,3 @@ class TypeScriptKGAdapter(ModuleKGAdapter):
     module_name = "tscode_kg"
     class_name = "TypeScriptKG"
     dist_name = "tscode-kg"
-    embedder_in_constructor = False

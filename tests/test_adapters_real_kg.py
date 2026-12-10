@@ -517,8 +517,6 @@ class TestTheSharedEmbedderIsTheOneCalled:
     Results cannot show this, because the shared model is each KG's own
     default: a KG that ignored the embedder and loaded its own would answer
     the same, once per KG. So count the calls, and refuse every model load.
-    PyCodeKG and GenealogyKG stand for the kinds whose constructors do not
-    take the embedder yet.
     """
 
     @pytest.fixture(autouse=True)

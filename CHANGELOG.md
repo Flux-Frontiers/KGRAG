@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Every KG takes the shared embedder in its constructor.** pycode-kg
+  0.31.0, swift-kg 0.6.0, tscode-kg 0.9.0 and genealogy-kg 0.9.0 accept
+  `embedder=`, so `ModuleKGAdapter` passes it to all of them, and the
+  `embedder_in_constructor` marker and the path that set `_embedder` after
+  construction are gone (fleet item 129). Those four versions are the new
+  floors for the `kg`, `swift`, `typescript` and `genealogy` extras.
+
 ## [0.24.0] - 2026-12-10
 
 ### Changed

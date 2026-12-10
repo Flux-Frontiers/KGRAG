@@ -68,10 +68,6 @@ class ModuleKGAdapter(KGAdapter):
     module_name: ClassVar[str]
     class_name: ClassVar[str]
     dist_name: ClassVar[str]
-    #: False for a KG whose constructor does not take ``embedder`` yet
-    #: (PyCodeKG, SwiftKG, TypeScriptKG, GenealogyKG, until their next
-    #: releases). Such a KG is a ``KGModule``, which reads ``_embedder``.
-    embedder_in_constructor: ClassVar[bool] = True
 
     def __init__(self, entry: KGEntry, embedder=None) -> None:
         super().__init__(entry, embedder=embedder)
@@ -86,14 +82,9 @@ class ModuleKGAdapter(KGAdapter):
             raise ImportError(
                 f"{self.dist_name} is not installed. Install it with: pip install {self.dist_name}"
             ) from exc
-        kwargs = self._kg_kwargs()
-        if self.embedder_in_constructor:
-            kwargs["embedder"] = self._embedder
-        self._kg = getattr(module, self.class_name)(str(self.entry.repo_path), **kwargs)
-        if self._embedder is not None and not self.embedder_in_constructor:
-            # Set before KGModule.index is first touched, so the lazy init in
-            # KGModule.embedder never fires and the shared backend is used.
-            self._kg._embedder = self._embedder
+        self._kg = getattr(module, self.class_name)(
+            str(self.entry.repo_path), **self._kg_kwargs(), embedder=self._embedder
+        )
 
     def _kg_kwargs(self) -> dict[str, Any]:
         """Return the KG's constructor arguments after the root.
