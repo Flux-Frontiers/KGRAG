@@ -1,0 +1,179 @@
+{
+  "key": "0.23.0",
+  "branch": "release/0.23.0",
+  "timestamp": "2026-12-10T00:58:58.480864+00:00",
+  "version": "0.23.0",
+  "subject": "repo:kg-rag",
+  "tool": "pycode-kg",
+  "tool_version": "0.30.0",
+  "tree_hash": "7a211de2b21a949f412f24a8d9006ddb517e59f4",
+  "metrics": {
+    "db_path": ".pycodekg/graph.sqlite",
+    "total_nodes": 6686,
+    "meaningful_nodes": 529,
+    "total_edges": 5790,
+    "node_counts": {
+      "class": 52,
+      "function": 167,
+      "method": 248,
+      "module": 62,
+      "symbol": 6157
+    },
+    "edge_counts": {
+      "ATTR_ACCESS": 2148,
+      "CALLS": 2368,
+      "CONTAINS": 467,
+      "IMPORTS": 636,
+      "INHERITS": 30,
+      "RESOLVES_TO": 141
+    },
+    "module_count": 62,
+    "class_count": 52,
+    "function_count": 167,
+    "method_count": 248,
+    "docstring_coverage": 0.8340000000000001,
+    "snapshot_count": 3,
+    "module_node_counts": {
+      "src/kg_rag/__init__.py": 3,
+      "src/kg_rag/_embedders.py": 34,
+      "src/kg_rag/adapters/__init__.py": 58,
+      "src/kg_rag/adapters/_module_adapter.py": 77,
+      "src/kg_rag/adapters/_stub_adapter.py": 84,
+      "src/kg_rag/adapters/agent_adapter.py": 64,
+      "src/kg_rag/adapters/base.py": 178,
+      "src/kg_rag/adapters/connectome_adapter.py": 35,
+      "src/kg_rag/adapters/diary_adapter.py": 66,
+      "src/kg_rag/adapters/disulfide_adapter.py": 7,
+      "src/kg_rag/adapters/dockg_adapter.py": 91,
+      "src/kg_rag/adapters/ftree_adapter.py": 63,
+      "src/kg_rag/adapters/genealogy_adapter.py": 53,
+      "src/kg_rag/adapters/gutenberg_adapter.py": 7,
+      "src/kg_rag/adapters/legal_adapter.py": 7,
+      "src/kg_rag/adapters/memory_adapter.py": 85,
+      "src/kg_rag/adapters/metakg_adapter.py": 83,
+      "src/kg_rag/adapters/pdbfile_adapter.py": 7,
+      "src/kg_rag/adapters/person_adapter.py": 7,
+      "src/kg_rag/adapters/pycodekg_adaptor.py": 8,
+      "src/kg_rag/adapters/swift_adapter.py": 8,
+      "src/kg_rag/adapters/typescript_adapter.py": 8,
+      "src/kg_rag/adapters/vault_adapter.py": 17,
+      "src/kg_rag/adapters/verse_adapter.py": 7,
+      "src/kg_rag/app.py": 430,
+      "src/kg_rag/cli/__init__.py": 2,
+      "src/kg_rag/cli/cmd_analyze.py": 40,
+      "src/kg_rag/cli/cmd_corpus.py": 403,
+      "src/kg_rag/cli/cmd_corpus_io.py": 104,
+      "src/kg_rag/cli/cmd_health.py": 158,
+      "src/kg_rag/cli/cmd_hooks.py": 22,
+      "src/kg_rag/cli/cmd_imagine.py": 51,
+      "src/kg_rag/cli/cmd_ingest.py": 117,
+      "src/kg_rag/cli/cmd_init.py": 86,
+      "src/kg_rag/cli/cmd_mcp.py": 20,
+      "src/kg_rag/cli/cmd_models.py": 111,
+      "src/kg_rag/cli/cmd_query.py": 115,
+      "src/kg_rag/cli/cmd_rebuild.py": 125,
+      "src/kg_rag/cli/cmd_registry.py": 257,
+      "src/kg_rag/cli/cmd_synthesize.py": 117,
+      "src/kg_rag/cli/cmd_timeline.py": 66,
+      "src/kg_rag/cli/cmd_viz.py": 25,
+      "src/kg_rag/cli/cmd_viz2d.py": 20,
+      "src/kg_rag/cli/group.py": 2,
+      "src/kg_rag/cli/main.py": 1,
+      "src/kg_rag/cli/options.py": 12,
+      "src/kg_rag/cli/retrieval.py": 40,
+      "src/kg_rag/config.py": 39,
+      "src/kg_rag/corpus_registry.py": 135,
+      "src/kg_rag/embed.py": 20,
+      "src/kg_rag/federation.py": 164,
+      "src/kg_rag/imagine.py": 93,
+      "src/kg_rag/mcp_server.py": 344,
+      "src/kg_rag/model_coordinator.py": 226,
+      "src/kg_rag/orchestrator.py": 227,
+      "src/kg_rag/owl.py": 95,
+      "src/kg_rag/person_registry.py": 140,
+      "src/kg_rag/primitives.py": 135,
+      "src/kg_rag/registry.py": 151,
+      "src/kg_rag/snapshots.py": 2,
+      "src/kg_rag/viz.py": 58,
+      "src/kg_rag/viz_qt.py": 548
+    },
+    "coverage_documented": 441,
+    "coverage_total": 529,
+    "critical_issues": 3,
+    "complexity_median": 4
+  },
+  "hotspots": [
+    {
+      "name": "m:src/kg_rag/primitives.py:KGKind.from_str",
+      "callers": 15,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "m:src/kg_rag/adapters/base.py:KGAdapter.fleet_stats",
+      "callers": 9,
+      "callees": 3,
+      "risk_level": "low"
+    },
+    {
+      "name": "cls:src/kg_rag/model_coordinator.py:ModelCoordinator",
+      "callers": 9,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "m:src/kg_rag/model_coordinator.py:ModelCoordinator._resolve_alias",
+      "callers": 7,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "fn:src/kg_rag/adapters/__init__.py:make_adapter",
+      "callers": 6,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "m:src/kg_rag/adapters/diary_adapter.py:DiaryKGAdapter._load",
+      "callers": 5,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "m:src/kg_rag/adapters/base.py:KGAdapter._graph_stats",
+      "callers": 5,
+      "callees": 1,
+      "risk_level": "low"
+    },
+    {
+      "name": "fn:src/kg_rag/federation.py:join_id",
+      "callers": 4,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "m:src/kg_rag/adapters/ftree_adapter.py:FTreeKGAdapter._load",
+      "callers": 4,
+      "callees": 0,
+      "risk_level": "low"
+    },
+    {
+      "name": "fn:src/kg_rag/mcp_server.py:_kg_id",
+      "callers": 4,
+      "callees": 0,
+      "risk_level": "low"
+    }
+  ],
+  "issues": [
+    "[WARN] 6 dead-code candidates found (`viz.py:qt2d_ontological`, `viz.py:qt2d_semantic`, `viz.py:streamlit_ontological`, `viz.py:streamlit_semantic`, `orchestrator.py:stats_corpus`, `orchestrator.py:stats_person`) -- no callers in code or tests; verify against downstream consumers, then remove or archive",
+    "[INFO] 34 definitions are unused in production code but exercised by tests -- likely public API for downstream packages; not counted against the quality grade",
+    "[WARN] `viz_qt.py` has 32 functions/methods/classes -- consider splitting into focused submodules"
+  ],
+  "vs_previous": null,
+  "vs_baseline": {
+    "nodes": -276,
+    "edges": -287,
+    "coverage_delta": 0.014000000000000123,
+    "critical_issues_delta": 0
+  }
+}

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-09
+
 ### Changed
 
 - **One adapter for every `KGModule` KG.** The shared adapter for the
