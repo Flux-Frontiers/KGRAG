@@ -296,6 +296,23 @@ def diary_kg(tmp_path_factory) -> KGEntry:
     return entry
 
 
+@pytest.fixture(scope="module")
+def counting():
+    """The real embedder, counting the queries it is asked to embed."""
+    from kg_utils.embedder import (  # pylint: disable=import-outside-toplevel
+        SentenceTransformerEmbedder,
+    )
+
+    class Counting(SentenceTransformerEmbedder):
+        calls = 0
+
+        def embed_query(self, query):
+            type(self).calls += 1
+            return super().embed_query(query)
+
+    return Counting(MODEL)
+
+
 class TestCodePackScoresLikeQuery:
     def test_top_snippet_scores_the_same_as_the_top_hit(self, code_kg):
         rag = KGRAG(registry_path=code_kg)
@@ -492,3 +509,31 @@ class TestDocBehindTheSharedAdapter:
         assert {s.source_path for s in adapter.pack("whales", k=5, scope=scope)} == {
             "sky/whales.md"
         }
+
+
+class TestTheSharedEmbedderIsTheOneCalled:
+    """Doc, gutenberg and memory KGs embed a query with the embedder kgrag hands them.
+
+    Results cannot show this, because the shared model is each KG's own
+    default: a KG that ignored the embedder and loaded its own would answer
+    the same, once per KG. So count the calls.
+    """
+
+    def _calls_for(self, entry: KGEntry, counting) -> tuple[int, int]:
+        adapter = make_adapter(entry, embedder=counting)
+        start = type(counting).calls
+        assert adapter.query("songs of the humpback", k=2)
+        queried = type(counting).calls
+        assert adapter.pack("songs of the humpback", k=2)
+        return queried - start, type(counting).calls - queried
+
+    def test_memory(self, memory_kg, counting):
+        assert self._calls_for(memory_kg, counting) == (1, 1)
+
+    @pytest.mark.parametrize("kind", [KGKind.DOC, KGKind.GUTENBERG])
+    def test_doc_and_gutenberg(self, shelved_doc_kg, counting, kind):
+        store = shelved_doc_kg / ".dockg"
+        entry = _entry(
+            "shelves", kind, shelved_doc_kg, store / "graph.sqlite", store / "vectors.sqlite"
+        )
+        assert self._calls_for(entry, counting) == (1, 1)
