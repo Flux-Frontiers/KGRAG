@@ -2689,7 +2689,7 @@ viz = ["plotly (>=5.14.0)", "pyvis (>=0.3.2)", "streamlit (>=1.35.0)"]
 
 [[package]]
 name = "metabo-kg"
-version = "0.18.0"
+version = "0.18.1"
 description = "Metabolic pathway parser and semantic knowledge graph with MCP support"
 optional = false
 python-versions = ">=3.12,<3.14"
@@ -2712,8 +2712,8 @@ viz3d = ["PyQt5 (>=5.15.0)", "param (>=2.0.0)", "pyvista (>=0.44.0)", "pyvistaqt
 [package.source]
 type = "git"
 url = "https://github.com/Flux-Frontiers/Metabo_kg.git"
-reference = "6cc5e8294737ef9035532edaba19f58486ecf539"
-resolved_reference = "6cc5e8294737ef9035532edaba19f58486ecf539"
+reference = "v0.18.1"
+resolved_reference = "707dc753abe78507ed1f0c75212ce19431322372"
 
 [[package]]
 name = "mflux"
@@ -7000,14 +7000,14 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 
 [[package]]
 name = "vault-kg"
-version = "0.6.1"
+version = "0.6.2"
 description = "Obsidian-style Markdown vaults as KGModule knowledge graphs: wikilinks, typed links, tags and headings, no LLM extraction"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "vault_kg-0.6.1-py3-none-any.whl", hash = "sha256:dcb48dd089a41cefd2e4ed074d42ce225e410549685a84d2da4feb66494663d9"},
-    {file = "vault_kg-0.6.1.tar.gz", hash = "sha256:7c0184f38bc58acd58370ba95953695ff4b7b279057e069798758cd27ff2347a"},
+    {file = "vault_kg-0.6.2-py3-none-any.whl", hash = "sha256:5ab6a4c2f63b66e74d3ac26498c3b04326bd4e7579f479d2520c2897b3709b5c"},
+    {file = "vault_kg-0.6.2.tar.gz", hash = "sha256:8366f88941071663f0c768aac688933d7a8d95ea73acebdcb70d780615acde8a"},
 ]
 markers = {main = "extra == \"vault\" or extra == \"all\""}
 
@@ -7434,4 +7434,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "c533c3b1e5a13d7c2a354dbfe3b90777e3e388c8ba094e5af37942746ee71fe2"
+content-hash = "78ce01bbab9456e01795d10532cd46980b1d65e678d0eef3f60188bd2f686e84"

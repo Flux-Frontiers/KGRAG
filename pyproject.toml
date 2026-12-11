@@ -440,7 +440,7 @@ tscode-kg = ">=0.9.0"
 # is reproducible; move it when Metabo_kg releases. Relock with
 # POETRY_SYSTEM_GIT_CLIENT=true: Poetry 2.4's built-in git client (dulwich)
 # fails on this repo's annotated tags ("Expected Commit object ... got Tag").
-metabo-kg = { git = "https://github.com/Flux-Frontiers/Metabo_kg.git", tag = "v0.18.0" }
+metabo-kg = { git = "https://github.com/Flux-Frontiers/Metabo_kg.git", tag = "v0.18.1" }
 
 # ---------------------------------------------------------------------------
 # Tool configuration
