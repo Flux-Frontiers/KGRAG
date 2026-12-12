@@ -1274,20 +1274,20 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.103.0"
+version = "0.105.0"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "diary_kg-0.103.0-py3-none-any.whl", hash = "sha256:e1f7f60d29dd717fe7bec719cdc731e4b0f970d7b5856a9090c254a3d7744b75"},
-    {file = "diary_kg-0.103.0.tar.gz", hash = "sha256:ddf298ebe19f9b781a35d07a1cfc5430bd3db7c06cbe0baeedd95bb235ea9225"},
+    {file = "diary_kg-0.105.0-py3-none-any.whl", hash = "sha256:42cf57d33270ac3efafcb7fb20445403cab80c649a9102acdf8d376a6b1c1002"},
+    {file = "diary_kg-0.105.0.tar.gz", hash = "sha256:cdb1915dd3dcd8daca1ee8816805eecdf4451566711842cde8b7dcd23a1eda19"},
 ]
 markers = {main = "extra == \"diary\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-doc-kg = ">=0.29.0"
+doc-kg = ">=0.30.0"
 kgmodule-utils = {version = ">=0.35.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
@@ -7434,4 +7434,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "78ce01bbab9456e01795d10532cd46980b1d65e678d0eef3f60188bd2f686e84"
+content-hash = "f01b734c02d94a290e83682d7f2cec398e95072abd9e4f0465e62a800729d961"

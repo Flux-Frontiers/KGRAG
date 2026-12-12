@@ -156,3 +156,23 @@ class TestCommandSurface:
         assert result.exit_code == 0
         assert "--from" in result.output
         assert "--to" in result.output
+
+    @pytest.mark.parametrize(
+        ("args", "message"),
+        [
+            (["--from", "last week"], "not a date: 'last week'"),
+            (["--to", "2026-13"], "not a date: '2026-13'"),
+            (["--from", "2026-10", "--to", "2026-09"], "--from 2026-10 is after --to 2026-09"),
+        ],
+    )
+    def test_a_bad_period_is_an_error_not_an_empty_timeline(self, runner, tmp_path, args, message):
+        registry = str(tmp_path / "registry.sqlite")
+        result = runner.invoke(cli, ["timeline", "fire", *args, "--registry", registry])
+        assert result.exit_code == 2
+        assert message in result.output
+
+    def test_a_period_may_end_in_a_wider_date(self, runner, tmp_path):
+        """--to 1666 is all of 1666, so it does not end before September."""
+        registry = str(tmp_path / "registry.sqlite")
+        args = ["--from", "1666-09", "--to", "1666", "--registry", registry]
+        assert runner.invoke(cli, ["timeline", "fire", *args]).exit_code == 0

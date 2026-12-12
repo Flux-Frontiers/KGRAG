@@ -48,7 +48,7 @@ from kg_rag.adapters.pycodekg_adaptor import CodeKGAdapter
 from kg_rag.adapters.swift_adapter import SwiftKGAdapter
 from kg_rag.adapters.typescript_adapter import TypeScriptKGAdapter
 from kg_rag.adapters.vault_adapter import VaultKGAdapter
-from kg_rag.primitives import CrossHit, CrossSnippet, KGEntry, KGKind
+from kg_rag.primitives import CrossHit, CrossSnippet, KGEntry, KGKind, QueryScope
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -1751,6 +1751,26 @@ class TestDiaryKGAdapterLoad:
         store = entry.repo_path.resolve() / ".diarykg"
         assert kg.db_path == store / "graph.sqlite"
         assert kg.vectors_path == store / "vectors.sqlite"
+
+
+class TestDiaryKGAdapterPassesDatesDown:
+    @pytest.mark.parametrize(
+        ("scope", "kwargs"),
+        [
+            (None, {}),
+            (QueryScope(source_path_prefixes=("a/",)), {}),
+            (QueryScope(time_range=(None, None)), {}),
+            (
+                QueryScope(time_range=("1666-09", "1666-10")),
+                {"date_from": "1666-09", "date_to": "1666-10"},
+            ),
+            (QueryScope(time_range=("1666-09", None)), {"date_from": "1666-09", "date_to": None}),
+        ],
+    )
+    def test_the_scope_becomes_date_arguments(self, tmp_path, scope, kwargs):
+        adapter = DiaryKGAdapter(_entry(tmp_path, KGKind.DIARY))
+        assert adapter.supports_scope is True
+        assert adapter._query_kwargs(scope) == kwargs
 
 
 class TestDiaryKGAdapterIsAvailable:

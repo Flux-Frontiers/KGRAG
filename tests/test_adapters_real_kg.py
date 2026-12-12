@@ -260,18 +260,45 @@ def agent_kg(tmp_path_factory) -> Path:
 
 @pytest.fixture(scope="module")
 def diary_kg(tmp_path_factory) -> KGEntry:
-    """A real DiaryKG over two dated entries, built the way diary-kg's own tests do."""
+    """A real DiaryKG over two dated entries."""
+    return _diary(
+        tmp_path_factory.mktemp("diary"),
+        {
+            "0000_1660-01-01.md": ("1660-01-01T00:00", "Whales were sighted at sea."),
+            "0001_1660-01-02.md": ("1660-01-02T09:00", "To the office about the navy."),
+        },
+    )
+
+
+@pytest.fixture(scope="module")
+def long_diary_kg(tmp_path_factory) -> KGEntry:
+    """A real DiaryKG whose September entries all outrank its one October entry."""
+    september = {
+        f"{day:04}_1666-09-{day:02}.md": (
+            f"1666-09-{day:02}T09:00",
+            f"The great fire burned {street} in London.",
+        )
+        for day, street in enumerate(
+            ("Pudding Lane", "Cheapside", "Fish Street", "Cornhill", "Thames Street"), start=2
+        )
+    }
+    october = {"0009_1666-10-05.md": ("1666-10-05T09:00", "Dined at home on a venison pasty.")}
+    return _diary(tmp_path_factory.mktemp("long_diary"), september | october)
+
+
+def _diary(root: Path, entries: dict[str, tuple[str, str]]) -> KGEntry:
+    """Build a DiaryKG the way diary-kg's own tests do.
+
+    :param root: Directory to build in.
+    :param entries: Timestamp and text of each entry, by chunk file name.
+    :return: The registry entry for it.
+    """
     module = pytest.importorskip("diary_kg.kg")
     from doc_kg import DocKG  # pylint: disable=import-outside-toplevel
 
-    root = tmp_path_factory.mktemp("diary")
     store = root / ".diarykg"
     corpus = store / "corpus"
     corpus.mkdir(parents=True)
-    entries = {
-        "0000_1660-01-01.md": ("1660-01-01T00:00", "Whales were sighted at sea."),
-        "0001_1660-01-02.md": ("1660-01-02T09:00", "To the office about the navy."),
-    }
     for name, (stamp, text) in entries.items():
         (corpus / name).write_text(
             f"---\ntimestamp: {stamp}\ncategory: work\ncontext: Office\n"
@@ -478,6 +505,37 @@ class TestDiaryBehindTheSharedAdapter:
         info = make_adapter(diary_kg).info()
         assert info["source_file"] == "pepys.txt"
         assert info["temporal_span"] == {"start": "1660-01-01T00:00", "end": "1660-01-02T09:00"}
+
+
+class TestDiaryDatesAreAppliedBeforeRanking:
+    """A period is searched in full, not filtered out of the best few matches."""
+
+    Q = "the great fire of London"
+    OCTOBER = QueryScope(time_range=("1666-10", "1666-10"))
+
+    def test_the_period_is_outranked_without_the_dates(self, long_diary_kg):
+        adapter = make_adapter(long_diary_kg)
+        assert all(h.name.startswith("1666-09") for h in adapter.query(self.Q, k=2))
+        assert all(
+            s.metadata["occurred_start"].startswith("1666-09") for s in adapter.pack(self.Q, k=2)
+        )
+
+    def test_the_adapter_finds_it_with_them(self, long_diary_kg):
+        adapter = make_adapter(long_diary_kg)
+        hits = adapter.query(self.Q, k=2, scope=self.OCTOBER)
+        assert [h.name for h in hits] == ["1666-10-05T09:00"]
+        snippets = adapter.pack(self.Q, k=2, scope=self.OCTOBER)
+        assert ["venison pasty" in s.content for s in snippets] == [True]
+
+    def test_so_does_a_federated_query_and_pack(self, long_diary_kg, tmp_path):
+        registry = tmp_path / "registry.sqlite"
+        with KGRegistry(db_path=registry) as reg:
+            reg.register(long_diary_kg)
+        with KGRAG(registry_path=registry) as rag:
+            hits = rag.query(self.Q, k=2, scope=self.OCTOBER).hits
+            snippets = rag.pack(self.Q, k=2, scope=self.OCTOBER).snippets
+        assert [h.name for h in hits] == ["1666-10-05T09:00"]
+        assert ["venison pasty" in s.content for s in snippets] == [True]
 
 
 @pytest.mark.parametrize("kind", [KGKind.DOC, KGKind.GUTENBERG])
