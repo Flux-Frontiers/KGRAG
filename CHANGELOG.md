@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **A diary is searched inside the dates you give.** `kgrag timeline --from
+  --to`, and any query or pack with a `QueryScope.time_range`, now passes the
+  dates to DiaryKG, which ranks only the entries inside them. Before, kgrag
+  took the diary's best `-k` matches from all years and then applied the
+  dates, so a period could come back empty although it held entries. On a
+  journal with 20 October entries, an October timeline at the default `-k 8`
+  went from no hits to eight. Other kinds still apply the dates afterward.
+  DiaryKG raises `ValueError` for a period that is reversed or not a date, so
+  from Python a `strict` query raises too, and any other skips that diary.
+- **The `diary` extra needs diary-kg 0.105.0,** the first release whose
+  `query` and `pack` take dates.
+
+### Fixed
+
+- **`kgrag timeline` rejects a period it cannot read.** A `--from` or `--to`
+  that is not an ISO date, or a `--from` after `--to`, is now a usage error.
+  It used to print "No dated results."
+
 ## [0.25.0] - 2026-12-10
 
 ### Changed

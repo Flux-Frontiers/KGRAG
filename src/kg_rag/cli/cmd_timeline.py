@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 import click
-from kg_utils.temporal import TemporalSpan, read_span
+from kg_utils.temporal import OCCURRED_START, TemporalSpan, parse_temporal, read_span
 from rich import box
 from rich.console import Console
 from rich.table import Table
@@ -66,6 +66,29 @@ def _when(span: TemporalSpan, metadata: dict[str, Any] | None = None) -> str:
     return text
 
 
+def _check_period(date_from: str | None, date_to: str | None) -> None:
+    """Reject a period that no hit could fall in.
+
+    Without this a bad date reads as an empty timeline, because a federated
+    query skips any KG that raises.
+
+    :param date_from: The ``--from`` value.
+    :param date_to: The ``--to`` value.
+    :raises click.UsageError: If either is not an ISO date, or they are reversed.
+    """
+    for bound in (date_from, date_to):
+        try:
+            parse_temporal(bound)
+        except ValueError as exc:
+            raise click.UsageError(
+                f"not a date: {bound!r} (use 2026, 2026-10 or 2026-10-06)"
+            ) from exc
+    if date_from and date_to:
+        last = read_span({OCCURRED_START: date_to})
+        if last and not last.overlaps(date_from):
+            raise click.UsageError(f"--from {date_from} is after --to {date_to}")
+
+
 @cli.command("timeline")
 @click.argument("query_text")
 @click.option(
@@ -97,6 +120,10 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
     Dates accept any ISO precision, and the precision is meaningful: --from 1876
     means the whole of 1876, not its first midnight.
 
+    A diary searches only the entries inside the dates. Other KGs return their
+    best -k matches first and the dates are applied to those, so raise -k if a
+    period looks empty.
+
     \b
     Examples:
         kgrag timeline "fire"
@@ -110,6 +137,7 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
     does not occur at a time. The count exists so those results stay visible,
     not to mark a module as unfinished.
     """
+    _check_period(date_from, date_to)
     scope = QueryScope(time_range=(date_from, date_to)) if (date_from or date_to) else None
 
     with KGRAG(registry_path=registry) as kg:
