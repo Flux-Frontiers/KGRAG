@@ -16,6 +16,7 @@ from rich import box
 from rich.console import Console
 from rich.table import Table
 
+from kg_rag.cli.failures import report_failed
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import context_option, k_option, kind_option, registry_option
 from kg_rag.orchestrator import KGRAG
@@ -189,8 +190,12 @@ def query(query_text, k, kind, scope, output_json, min_score, semantic_floor, re
                 semantic_floor=semantic_floor,
             )
 
+    report_failed(result.failed)
     if result.kgs_queried == 0:
-        console.print("[yellow]No available KGs to query. Register and build some first.[/yellow]")
+        if not result.failed:
+            console.print(
+                "[yellow]No available KGs to query. Register and build some first.[/yellow]"
+            )
         return
 
     if output_json:
@@ -282,19 +287,22 @@ def pack(query_text, k, context, kind, scope, out, semantic_floor, registry):
             )
 
     if result.kgs_queried == 0:
-        console.print("[yellow]No available KGs to query.[/yellow]")
+        report_failed(result.failed)
+        if not result.failed:
+            console.print("[yellow]No available KGs to query.[/yellow]")
         return
 
-    rendered = result.render()
+    rendered = result.render()  # names the KGs that failed
 
     if out:
+        report_failed(result.failed)
         Path(out).write_text(rendered, encoding="utf-8")
         console.print(
             f"[green]Wrote[/green] {len(result.snippets)} snippets "
             f"(~{result.total_tokens_approx} tokens) to [bold]{out}[/bold]"
         )
     else:
-        console.print(rendered)
+        click.echo(rendered)
         console.print(
             f"\n[dim]{len(result.snippets)} snippets | ~{result.total_tokens_approx} tokens "
             f"| {result.kgs_queried} KG(s)[/dim]"

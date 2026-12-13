@@ -17,6 +17,7 @@ from rich import box
 from rich.console import Console
 from rich.table import Table
 
+from kg_rag.cli.failures import report_failed
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import k_option, kind_option, registry_option
 from kg_rag.orchestrator import KGRAG
@@ -149,8 +150,12 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
             scope=scope,
         )
 
+    report_failed(result.failed)
     if result.kgs_queried == 0:
-        console.print("[yellow]No available KGs to query. Register and build some first.[/yellow]")
+        if not result.failed:
+            console.print(
+                "[yellow]No available KGs to query. Register and build some first.[/yellow]"
+            )
         return
 
     dated: list[tuple[TemporalSpan, CrossHit]] = []
@@ -187,6 +192,7 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
                 for span, hit in dated
             ],
             "undated_count": len(undated),
+            "failed": result.failed,
         }
         console.print_json(json.dumps(payload))
         return

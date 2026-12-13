@@ -171,7 +171,7 @@ dependencies = [
 # doc-kg 0.31.0, memory-kg 0.14.0, diary-kg 0.103.0, ftree-kg 0.21.0 and
 # agent-kg 0.17.0 are the releases that keep the kg_utils contract. The shared
 # adapter passes min_score, context and embedder=; an older release rejects
-# them with a TypeError, and permissive mode then skips that KG silently.
+# them with a TypeError, and permissive mode then skips that KG.
 kg = [
     "doc-kg>=0.31.0",
     "memory-kg>=0.14.0",

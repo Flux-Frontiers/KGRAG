@@ -333,6 +333,7 @@ class CrossQueryResult:
     :param by_kg: Hits grouped by KG name.
     :param total_hits: Total number of hits.
     :param kgs_queried: Number of KGs that were queried.
+    :param failed: KGs that raised and were skipped, with the error of each.
     """
 
     query: str
@@ -340,6 +341,7 @@ class CrossQueryResult:
     by_kg: dict[str, list[CrossHit]]
     total_hits: int
     kgs_queried: int
+    failed: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -422,12 +424,14 @@ class CrossSnippetPack:
     :param snippets: All snippets.
     :param total_tokens_approx: Approximate token count.
     :param kgs_queried: Number of KGs that contributed snippets.
+    :param failed: KGs that raised and were skipped, with the error of each.
     """
 
     query: str
     snippets: list[CrossSnippet]
     total_tokens_approx: int
     kgs_queried: int
+    failed: dict[str, str] = field(default_factory=dict)
 
     def render(self) -> str:
         """Render the pack as a single LLM-ready string."""
@@ -440,4 +444,7 @@ class CrossSnippetPack:
                 header += f":{s.lineno}-{s.end_lineno}"
             parts.append(header)
             parts.append(f"```\n{s.content}\n```")
+        if self.failed:
+            parts.append("## KGs that failed, so are missing here")
+            parts.append("\n".join(f"- `{name}`: {error}" for name, error in self.failed.items()))
         return "\n\n".join(parts)

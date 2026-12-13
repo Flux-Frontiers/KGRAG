@@ -1,233 +1,225 @@
 # KGModule Developer Guide
 
-*Build a production-grade knowledge graph for any domain in two classes.*
+Build a knowledge graph for a new domain by writing two classes.
 
 ---
 
 ## Overview
 
-`pycode_kg.module` is an SDK base layer that lets you build a full-featured knowledge graph
-for **any domain** — TypeScript code, genomics data, legal text, infrastructure graphs — by
-implementing a single extraction class.  You get SQLite persistence, LanceDB vector indexing,
-hybrid semantic + structural query, snapshot management, and an MCP server, identical in
-capability to PyCodeKG, without reimplementing any infrastructure.
+`kg_utils.pipeline.KGModule` (PyPI: `kgmodule-utils`) is the base class of the
+fleet's knowledge graphs. You write an extractor that reads your sources and a
+small subclass of `KGModule`. The base class supplies the SQLite graph, the
+sqlite-vec index, hybrid search, snippet packing and statistics.
+`kg_utils.snapshots` and `kg_utils.mcp` add snapshots and an MCP server.
 
 ```
-Your domain:
-  MyExtractor(KGExtractor)   ← the only thing you write
-       │
-       ▼
-  KGModule (this package)    ← provides everything below automatically
-  ├── GraphStore (SQLite)
-  ├── SemanticIndex (LanceDB)
-  ├── HybridQueryEngine
-  ├── SnapshotManager
-  └── MCP server via FastMCP
+MyExtractor(KGExtractor)      you write this: sources -> NodeSpec, EdgeSpec
+        |
+        v
+MyKG(KGModule)                you write three short methods
+  |- GraphStore               SQLite graph
+  |- SemanticIndex            sqlite-vec vectors
+  `- build, query, pack, stats, node, neighbors
 ```
+
+There is a second, older `KGModule` in `kg_utils.module`. It is an abstract
+interface with no implementation, and its constructor takes no `embedder`, so
+kgrag cannot serve a KG built on it. Use `kg_utils.pipeline.KGModule`.
+
+The `new-kg-module` skill in `.claude/skills/` writes a package from this
+pattern.
 
 ---
 
-## Quick Start
+## Quick start
 
 ```python
-from pycode_kg.module import KGModule, KGExtractor, NodeSpec, EdgeSpec
-from pathlib import Path
-from typing import Iterator
+from collections.abc import Iterator
+
+from kg_utils.extractor import KGExtractor
+from kg_utils.pipeline import KGModule
+from kg_utils.specs import EdgeSpec, NodeSpec
 
 
-# Step 1 — teach the infrastructure how to parse your domain
+# Step 1: read your sources
 class MyExtractor(KGExtractor):
-
     def node_kinds(self) -> list[str]:
-        return ["document", "section"]
+        return ["document"]
 
     def edge_kinds(self) -> list[str]:
-        return ["CONTAINS", "REFERENCES"]
+        return ["REFERENCES"]
 
     def extract(self) -> Iterator[NodeSpec | EdgeSpec]:
-        for path in self.repo_path.rglob("*.txt"):
+        for path in sorted(self.repo_path.rglob("*.txt")):
+            text = path.read_text()
+            rel = str(path.relative_to(self.repo_path))
             yield NodeSpec(
-                node_id=f"document:{path.name}",
+                node_id=f"document:{rel}:{path.stem}",
                 kind="document",
                 name=path.stem,
                 qualname=path.stem,
-                source_path=str(path.relative_to(self.repo_path)),
-                docstring=path.read_text()[:500],
+                source_path=rel,
+                lineno=1,
+                end_lineno=len(text.splitlines()),
+                docstring=text[:500],
             )
 
 
-# Step 2 — wire the extractor into the KGModule
+# Step 2: wire the extractor into a KGModule
 class MyKG(KGModule):
+    _default_dir = ".mykg"
 
     def make_extractor(self) -> MyExtractor:
         return MyExtractor(self.repo_root)
 
     def kind(self) -> str:
-        return "doc"    # or register a new KGKind
+        return "doc"
 
     def analyze(self) -> str:
-        stats = self.stats()
-        return f"# MyKG Analysis\n\n{stats.node_count} nodes, {stats.edge_count} edges.\n"
+        return f"# MyKG Analysis\n\n{self.stats()['nodes']['total']} nodes.\n"
 
 
-# Step 3 — use it
-kg = MyKG(
-    repo_root=Path("/path/to/data"),
-    db_path=Path(".mykg/graph.sqlite"),
-    vectors_path=Path(".mykg/vectors.sqlite"),
-)
-kg.build(wipe=True)
-
-result = kg.query("search term")
-pack   = kg.pack("search term", context=3)
+# Step 3: use it
+with MyKG("/path/to/data") as kg:
+    kg.build(wipe=True)
+    result = kg.query("search term")
+    pack = kg.pack("search term", context=3)
 ```
 
 ---
 
-## API Reference
+## API reference
 
-### `KGExtractor` — domain extraction protocol
+### `KGExtractor`
 
 ```python
-from pycode_kg.module import KGExtractor, NodeSpec, EdgeSpec
+from kg_utils.extractor import KGExtractor
 ```
 
-**Abstract methods (must implement):**
+You must implement:
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `node_kinds()` | `list[str]` | Canonical node type names your extractor emits |
-| `edge_kinds()` | `list[str]` | Canonical edge relation strings your extractor emits |
-| `extract()` | `Iterator[NodeSpec \| EdgeSpec]` | Parse source, yield nodes and edges |
+| `node_kinds()` | `list[str]` | The node kinds the extractor emits |
+| `edge_kinds()` | `list[str]` | The edge relations the extractor emits |
+| `extract()` | `Iterator[NodeSpec \| EdgeSpec]` | Read the sources, yield nodes and edges |
 
-**Optional overrides:**
+You may override:
 
 | Method | Default | When to override |
 |--------|---------|-----------------|
-| `meaningful_node_kinds()` | all `node_kinds()` | Exclude structural stubs from the vector index and coverage metrics |
-| `coverage_metric(nodes)` | fraction with non-empty docstring | Domain-appropriate quality signal for snapshots |
-| `source_text(node)` | reads `lineno:end_lineno` from `source_path` | Override if content isn't in flat files (DB, parsed object model, etc.) |
+| `meaningful_node_kinds()` | all `node_kinds()` | To leave structural stubs out of the vector index and the coverage metric |
+| `coverage_metric(nodes)` | fraction with a docstring | When another quality signal suits the domain |
 
----
+### `NodeSpec`
 
-### `NodeSpec` — intermediate node representation
+| Field | Type | Description |
+|-------|------|-------------|
+| `node_id` | `str` | Stable, unique ID |
+| `kind` | `str` | Domain kind (`function`, `gene`, `statute`) |
+| `name` | `str` | Short name |
+| `qualname` | `str` | Full name within its source |
+| `source_path` | `str` | Path of the source file, relative to the root |
+| `lineno`, `end_lineno` | `int \| None` | 1-based line span; `pack()` reads the snippet from it |
+| `docstring` | `str` | The node's text, which is what gets embedded |
+| `metadata` | `dict` | Domain data, stored as JSON |
 
-```python
-@dataclass
-class NodeSpec:
-    node_id: str           # stable unique ID  (e.g. 'fn:src/foo.py:bar')
-    kind: str              # domain type ('function', 'gene', 'statute', …)
-    name: str              # human-readable short name
-    qualname: str          # fully-qualified name within its source
-    source_path: str       # repo-relative path to source file or document
-    lineno: int | None     # 1-based start line (None for doc/domain KGs)
-    end_lineno: int | None # 1-based end line (None if not applicable)
-    docstring: str         # text embedded in the vector index
-    metadata: dict         # domain extension data (stored as JSON)
-```
+Write `node_id` as `<kind>:<source_path>:<qualname>`, for example
+`function:src/app.py:MyClass.my_method`. Keep it the same from build to build,
+because snapshots compare by it.
 
-`node_id` format convention: `'<kind>:<source_path>:<qualname>'`, e.g.
-`'function:src/app.py:MyClass.my_method'`.  Must be stable across builds for
-snapshot deltas to be meaningful.
+A KG whose nodes have dates writes them to `metadata` with the keys in
+`kg_utils.temporal` (`occurred_start`, `occurred_end`, `recorded_at`).
+`kgrag timeline` reads those.
 
----
+### `EdgeSpec`
 
-### `EdgeSpec` — intermediate edge representation
+| Field | Type | Description |
+|-------|------|-------------|
+| `source_id` | `str` | `node_id` of the source node |
+| `target_id` | `str` | `node_id` of the target node |
+| `relation` | `str` | Relation (`CALLS`, `CONTAINS`) |
+| `weight` | `float` | Edge weight, default 1.0 |
+| `metadata` | `dict` | Domain data |
 
-```python
-@dataclass
-class EdgeSpec:
-    source_id: str     # node_id of the source node
-    target_id: str     # node_id of the target (may be unresolved at extract time)
-    relation: str      # edge type ('CALLS', 'IMPORTS', 'LINKED_TO', …)
-    weight: float      # PageRank edge weight (default 1.0)
-    metadata: dict     # domain extension data (stored as evidence JSON)
-```
+An edge may name a node that has not been yielded yet. All nodes are written
+before any edge.
 
-Forward references are allowed: `target_id` may reference a node that has not
-been yielded yet.  The build pipeline processes all `NodeSpec` objects first,
-then all `EdgeSpec` objects, so cross-file references are resolved correctly.
-
----
-
-### `KGModule` — infrastructure base class
-
-```python
-from pycode_kg.module import KGModule
-```
-
-**Constructor:**
+### `KGModule`
 
 ```python
 KGModule(
-    repo_root: Path,
-    db_path: Path,
-    vectors_path: Path,
-    embed_model: str = "all-MiniLM-L6-v2",
-    config: dict | None = None,
+    repo_root,
+    db_path=None,        # default: <repo_root>/<_default_dir>/graph.sqlite
+    vectors_path=None,   # default: <repo_root>/<_default_dir>/vectors.sqlite
+    *,
+    model=DEFAULT_MODEL,
+    table="kg_nodes",
+    vector_backend="auto",
+    embedder=None,
 )
 ```
 
-**Abstract methods (must implement):**
+You must implement:
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `make_extractor()` | `KGExtractor` | Factory: return the extractor for this module |
-| `kind()` | `str` | KGKind string: `'code'`, `'doc'`, `'meta'`, or custom |
-| `analyze()` | `str` | Full Markdown analysis report |
+| `make_extractor()` | `KGExtractor` | The extractor for this module |
+| `kind()` | `str` | Its kgrag kind: `"code"`, `"doc"`, `"meta"` or a new one |
+| `analyze()` | `str` | A Markdown analysis report |
 
-**Concrete methods (provided):**
-
-| Method | Description |
-|--------|-------------|
-| `build(wipe=False)` | Full build pipeline: extract → SQLite → LanceDB. Returns `BuildStats`. |
-| `query(q, k=8, hop=1, rels=None, min_score=0.0, rerank_mode="hybrid")` | Hybrid semantic + structural query. Returns `QueryResult`. |
-| `pack(q, k=8, hop=1, context=5, max_lines=200)` | Query + source snippets for LLM context. Returns `SnippetPack`. |
-| `stats()` | Node/edge counts by kind and relation. |
-| `get_node(node_id, include_edges=False)` | Single node lookup by stable ID. |
-| `list_nodes(module_path="", kind="")` | Enumerate nodes filtered by path prefix or kind. |
-| `callers(node_id, rel=None)` | All nodes with an edge pointing to `node_id`. |
-| `centrality(top=20, kinds=None, group_by="node")` | PageRank structural importance ranking. |
-| `snapshot_save(version)` | Capture current metrics as a snapshot. |
-| `snapshot_list(limit=10, branch="")` | List snapshots newest-first. |
-| `snapshot_show(key="latest")` | Full snapshot detail. |
-| `snapshot_diff(key_a, key_b)` | Side-by-side snapshot comparison. |
-
-**Optional overrides:**
+The base class provides:
 
 | Method | Description |
 |--------|-------------|
-| `_kind_priority()` | Return `dict[str, int]` to control node ordering in results. |
-| `_post_build_hook(nodes, edges)` | Called after the build pipeline; used by `PyCodeKG` for symbol resolution. |
+| `build(wipe=False)` | Extract, write the graph, embed. Returns `BuildStats` |
+| `build_graph(wipe=False)`, `build_index(wipe=False)` | The two halves of `build()` |
+| `sync()` | Update an existing build after the sources change |
+| `query(q, k=8, hop=1, min_score=0.0, ...)` | Hybrid search. Returns `QueryResult` |
+| `pack(q, k=8, hop=1, context=5, ...)` | The same, with source text. Returns `SnippetPack` |
+| `stats()` | Node and edge counts, `{"kind", "nodes", "edges", ...}` |
+| `node(node_id)` | One node, or `None` |
+| `neighbors(node_id, rels=None, direction="both", limit=50)` | A node's edges and the nodes at their far ends |
+| `callers(node_id, rel="CALLS")` | Nodes with that edge into this one |
+| `close()` | Release the store; also called on leaving a `with` block |
 
----
+You may override:
 
-## Result Types
+| Name | Use |
+|------|-----|
+| `_default_dir` | The directory that holds the store |
+| `_kind_priority(kind)` | Order node kinds in results |
+| `_post_build_hook(store)` | Work on the graph after it is written |
+
+### Results
+
+`query()` and `pack()` return nodes as dicts, in `result.nodes`. Each has
+`id`, `kind`, `name`, `module_path`, `docstring`, `metadata` and `relevance`.
+`relevance["semantic"]` is the raw cosine similarity; `relevance["score"]` is
+scaled so that the best hit of every query reads 1.0. After `pack()`, a node
+with source text has a `snippet` with `path`, `start`, `end` and `text`, whose
+lines are numbered.
+`kg_utils.contract` documents the shape and has functions that check a KG
+against it.
+
+### Snapshots and MCP
 
 ```python
-from pycode_kg.module import BuildStats, QueryResult, Snippet, SnippetPack
+from kg_utils.snapshots import SnapshotManager
+
+manager = SnapshotManager(".mykg/snapshots", package_name="my-kg")
+manager.save_snapshot(manager.capture(key="0.1.0", graph_stats_dict=kg.stats()))
 ```
 
-| Type | Fields |
-|------|--------|
-| `BuildStats` | `node_count`, `edge_count`, `duration_s`, `wipe` |
-| `QueryResult` | `nodes: list[dict]`, `edges: list[dict]`, `query`, `elapsed_s` |
-| `Snippet` | `node_id`, `kind`, `name`, `source_path`, `lineno`, `end_lineno`, `content`, `score` |
-| `SnippetPack` | `snippets: list[Snippet]`, `query`, `total_lines`, `warnings: list[str]` |
+`kg_utils.mcp.make_server` builds an MCP server with `stats`, `query`, `pack`,
+`get_node` and `neighbors` from any KG that keeps the contract.
 
 ---
 
-## Reference Implementation: `PyCodeKG`
+## Reference implementation
 
-`PyCodeKG` (`src/pycode_kg/kg.py`) is a `KGModule` subclass and the reference
-implementation for code-domain KG modules.  Read it to understand how the
-hooks work:
-
-- `make_extractor()` → returns `PyCodeKGExtractor` (Python AST)
-- `kind()` → `"code"`
-- `_kind_priority()` → deprioritizes `symbol` stubs
-- `_post_build_hook()` → calls `resolve_symbols()` for cross-module call resolution
-- `analyze()` → delegates to `PyCodeKGThoroughAnalysis`
+`PyCodeKG` (`src/pycode_kg/kg.py` in `pycode_kg`) is a `KGModule` subclass for
+Python code.
 
 ---
 
@@ -277,26 +269,24 @@ contract and checklist.
 ## Checklist: New KG Module
 
 - [ ] Implement `KGExtractor` subclass:
-  - [ ] `node_kinds()` — list your node types
-  - [ ] `edge_kinds()` — list your edge relations
-  - [ ] `extract()` — parse source, yield `NodeSpec` / `EdgeSpec`
-  - [ ] `source_text()` — override if content isn't in flat files *(optional)*
-  - [ ] `meaningful_node_kinds()` — exclude structural stubs *(optional)*
-  - [ ] `coverage_metric()` — domain-appropriate quality signal *(optional)*
+  - [ ] `node_kinds()` -- list your node types
+  - [ ] `edge_kinds()` -- list your edge relations
+  - [ ] `extract()` -- parse source, yield `NodeSpec` / `EdgeSpec`
+  - [ ] `meaningful_node_kinds()` -- exclude structural stubs *(optional)*
+  - [ ] `coverage_metric()` -- domain-appropriate quality signal *(optional)*
 - [ ] Implement `KGModule` subclass:
-  - [ ] `make_extractor()` — return your extractor
-  - [ ] `kind()` — return KGKind string
-  - [ ] `analyze()` — Markdown analysis report
+  - [ ] `make_extractor()` -- return your extractor
+  - [ ] `kind()` -- return KGKind string
+  - [ ] `analyze()` -- Markdown analysis report
 - [ ] Write tests:
-  - [ ] `test_extractor.py` — node/edge counts, schema correctness
-  - [ ] `test_query.py` — semantic and structural query results
-  - [ ] `test_pack.py` — snippet content and line numbers
-  - [ ] `test_snapshots.py` — save, list, diff round-trip
+  - [ ] `test_extractor.py` -- node/edge counts, schema correctness
+  - [ ] `test_query.py` -- semantic and structural query results
+  - [ ] `test_pack.py` -- snippet content and line numbers
+  - [ ] `test_snapshots.py` -- save, list, diff round-trip
 - [ ] Subclass `ModuleKGAdapter` in KGRAG (see KGRAG Integration above)
 - [ ] Register in `make_adapter()` factory (`adapters/__init__.py`)
 - [ ] Document in KGRAG `docs/ADAPTER_SPEC.md` KG Module Catalog table
 
 ---
 
-*See [KGMODULE_SPEC.md](../kg_rag/docs/KGMODULE_SPEC.md) for architecture rationale.*
 *See [ADAPTER_SPEC.md](https://github.com/Flux-Frontiers/kgrag/blob/main/docs/ADAPTER_SPEC.md) for the KGRAG integration contract.*

@@ -13,6 +13,7 @@ from pathlib import Path
 import click
 from rich.console import Console
 
+from kg_rag.cli.failures import report_failed
 from kg_rag.orchestrator import KGRAG
 from kg_rag.primitives import CrossSnippet, KGKind
 
@@ -85,6 +86,7 @@ def retrieve_snippets(
         kgs_queried = len(entries)
     else:
         pack_result = kg.pack(query_text, k=k, context=context_lines, kinds=kinds)
+        report_failed(pack_result.failed)
         snippets = pack_result.snippets[:max_context]
         kgs_queried = pack_result.kgs_queried
     return snippets, kgs_queried

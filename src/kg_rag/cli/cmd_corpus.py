@@ -19,6 +19,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from kg_rag.cli.failures import report_failed
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import k_option, registry_option
 from kg_rag.corpus_registry import CorpusRegistry
@@ -325,12 +326,14 @@ def corpus_query(corpus_name, query_text, k, as_json, registry):
             console.print(f"[red]{e}[/red]")
             raise SystemExit(1) from None
 
+    report_failed(result.failed)
     if as_json:
         out = {
             "query": result.query,
             "corpus": corpus_name,
             "total_hits": result.total_hits,
             "kgs_queried": result.kgs_queried,
+            "failed": result.failed,
             "hits": [
                 {
                     "kg_name": h.kg_name,
@@ -421,13 +424,14 @@ def corpus_pack(corpus_name, query_text, k, out_path, semantic_floor, registry):
     rendered = result.render()
 
     if out_path:
+        report_failed(result.failed)
         Path(out_path).write_text(rendered, encoding="utf-8")
         console.print(
             f"[green]Written[/green] {result.total_tokens_approx} tokens "
             f"({len(result.snippets)} snippets) → {out_path}"
         )
     else:
-        console.print(rendered)
+        click.echo(rendered)
 
 
 # ===========================================================================
@@ -778,12 +782,14 @@ def person_query(person_name, query_text, k, as_json, registry):
             console.print(f"[red]{e}[/red]")
             raise SystemExit(1) from None
 
+    report_failed(result.failed)
     if as_json:
         out = {
             "query": result.query,
             "person": person_name,
             "total_hits": result.total_hits,
             "kgs_queried": result.kgs_queried,
+            "failed": result.failed,
             "hits": [
                 {
                     "kg_name": h.kg_name,
@@ -874,10 +880,11 @@ def person_pack(person_name, query_text, k, out_path, semantic_floor, registry):
     rendered = result.render()
 
     if out_path:
+        report_failed(result.failed)
         Path(out_path).write_text(rendered, encoding="utf-8")
         console.print(
             f"[green]Written[/green] {result.total_tokens_approx} tokens "
             f"({len(result.snippets)} snippets) → {out_path}"
         )
     else:
-        console.print(rendered)
+        click.echo(rendered)

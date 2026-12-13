@@ -1895,22 +1895,6 @@ class TestGutenbergKGAdapterStats:
         assert "error" in stats
 
 
-def _gutenberg_kg_sys_modules(corpus_module):
-    """Build a sys.modules patch dict wiring gutenberg_kg.corpus correctly.
-
-    ``import gutenberg_kg.corpus as _c`` resolves via attribute access on the
-    already-imported ``gutenberg_kg`` package object (not a second sys.modules
-    lookup), so the mock package must expose ``.corpus`` itself -- a bare
-    ``{"gutenberg_kg.corpus": mock}`` patch is silently ignored by that import
-    form. Confirmed empirically: a MagicMock package's auto-generated
-    ``.corpus`` attribute is a *different* object than a separately
-    constructed corpus mock.
-    """
-    pkg = MagicMock()
-    pkg.corpus = corpus_module
-    return {"gutenberg_kg": pkg, "gutenberg_kg.corpus": corpus_module}
-
-
 # ---------------------------------------------------------------------------
 # StubKGAdapter -- shared base for domain adapters whose backing library is
 # not yet installed/released (PersonKG, VerseKG, LegalKG, DisulfideKG,
