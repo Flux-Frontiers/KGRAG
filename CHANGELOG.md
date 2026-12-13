@@ -17,15 +17,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   journal with 20 October entries, an October timeline at the default `-k 8`
   went from no hits to eight. Other kinds still apply the dates afterward.
   DiaryKG raises `ValueError` for a period that is reversed or not a date, so
-  from Python a `strict` query raises too, and any other skips that diary.
+  from Python a `strict` query raises too, and any other skips that diary and names it
+  in `failed`.
 - **The `diary` extra needs diary-kg 0.105.0,** the first release whose
   `query` and `pack` take dates.
+- **`docs/KGMODULE.md` describes the current base class,**
+  `kg_utils.pipeline.KGModule`. It still described an old one in pycode-kg,
+  with LanceDB and methods that no longer exist.
+
+### Added
+
+- **A KG that fails during a query is named, with its error.** It used to be
+  skipped without a word, and if it was the only one the CLI said that no KG
+  was registered. `CrossQueryResult` and `CrossSnippetPack` have a `failed`
+  dict of error by KG name. The `query`, `pack`, `timeline` and `corpus`
+  commands print it on stderr or in the pack, as do `synthesize` and
+  `imagine` without `--corpus`, the web app shows a warning, and the MCP
+  tools and JSON objects return it. `kgrag query --json` is a list, so there
+  it is on stderr only.
 
 ### Fixed
 
 - **`kgrag timeline` rejects a period it cannot read.** A `--from` or `--to`
   that is not an ISO date, or a `--from` after `--to`, is now a usage error.
   It used to print "No dated results."
+- **A pack printed to the terminal keeps its text.** `kgrag pack`, `corpus
+  pack`, `corpus person pack` and `synthesize --show-context` dropped
+  bracketed words from the passages, so `list[str]` became `list`, and
+  wrapped long lines. Packs written with `--out` were not affected.
+- **The `new-kg-module` skill makes a KG that kgrag can serve.** Its template
+  used a base class whose constructor takes no `embedder`, and its tests
+  called methods that do not exist. A test now builds a package from the
+  templates, runs that package's tests and queries it through kgrag.
 
 ## [0.25.0] - 2026-12-10
 

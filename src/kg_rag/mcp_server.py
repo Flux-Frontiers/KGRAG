@@ -342,6 +342,7 @@ def corpus_query(corpus: str, q: str, k: int = 8, *, ctx: Context) -> dict[str, 
         "corpus": corpus,
         "total_hits": result.total_hits,
         "kgs_queried": result.kgs_queried,
+        "failed": result.failed,
         "hits": _hits(result),
     }
 
@@ -558,6 +559,7 @@ def person_query(person: str, q: str, k: int = 8, *, ctx: Context) -> dict[str, 
         "person": person,
         "total_hits": result.total_hits,
         "kgs_queried": result.kgs_queried,
+        "failed": result.failed,
         "hits": _hits(result),
     }
 
@@ -660,6 +662,8 @@ async def kg_imagine(
         else:
             found = kgrag.pack(query, k=k, context=CONTEXT_LINES, kinds=kind_list)
             snippets = found.snippets
+        for name, error in found.failed.items():
+            await ctx.warning(f"KG {name!r} failed: {error}")
         retrieved = (snippets, found.kgs_queried)
 
     result = await asyncio.to_thread(

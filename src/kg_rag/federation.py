@@ -151,8 +151,9 @@ class Federation:
         :param rels: Relations to walk when *hop* > 0; ``None`` for all.
         :param kinds: Restrict to these KG kinds.
         :param min_score: Drop hits scoring below this.
-        :return: ``{"query", "total_hits", "kgs_queried", "hits"}``; each hit
-            has a federated ``id``, ``hop`` (0 for a semantic hit) and ``via_seed``.
+        :return: ``{"query", "total_hits", "kgs_queried", "failed", "hits"}``;
+            ``failed`` holds the error of each KG that raised, and each hit has
+            a federated ``id``, ``hop`` (0 for a semantic hit) and ``via_seed``.
         :raises ValueError: On an out-of-range *hop* or *max_nodes*, or an unknown kind.
         """
         bounded_int("hop", hop, 0, MAX_HOP)
@@ -168,6 +169,7 @@ class Federation:
             "query": result.query,
             "total_hits": result.total_hits,
             "kgs_queried": result.kgs_queried,
+            "failed": result.failed,
             "hits": hits,
         }
 

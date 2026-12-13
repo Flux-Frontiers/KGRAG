@@ -24,6 +24,7 @@ from kg_rag.cli.main import cli
 from kg_rag.primitives import (
     CorpusEntry,
     CrossQueryResult,
+    CrossSnippet,
     CrossSnippetPack,
     KGKind,
     PersonCorpusEntry,
@@ -391,3 +392,18 @@ class TestCLIPackScope:
     def test_help_shows_routing_explanation(self):
         result = CliRunner().invoke(cli, ["pack", "--help"])
         assert "Scope routing" in result.output
+
+
+@pytest.mark.parametrize("command", [["pack"], ["pack", "--scope", "shelf"]], ids=" ".join)
+def test_a_printed_pack_keeps_its_brackets_and_long_lines(command):
+    """Rich reads ``[str]`` as a style tag and drops it, and wraps at the terminal width."""
+    code = "def ship(names: list[str]) -> dict[str, int]:  # " + "x" * 200
+    snippet = CrossSnippet("kg", KGKind.CODE, "n1", "a.py", code)
+    result = CrossSnippetPack("ship", [snippet], total_tokens_approx=9, kgs_queried=1)
+    kg = _mock_kg(corpus_hit="shelf")
+    kg.pack.return_value = result
+    kg.pack_corpus.side_effect = None
+    kg.pack_corpus.return_value = result
+    with patch("kg_rag.cli.cmd_query.KGRAG", return_value=kg):
+        output = CliRunner().invoke(cli, [*command, "ship"]).output
+    assert code in output

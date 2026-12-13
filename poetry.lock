@@ -2181,14 +2181,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.35.0"
+version = "0.36.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.35.0-py3-none-any.whl", hash = "sha256:d495a6d595a58f5fbad36150e7a32009fb063529adb633b4cedbe2a74b760ebd"},
-    {file = "kgmodule_utils-0.35.0.tar.gz", hash = "sha256:d0a73c6963be478e4c2dabaa21afe8c74bd10eae77616cb49e08f1174f75bb50"},
+    {file = "kgmodule_utils-0.36.0-py3-none-any.whl", hash = "sha256:a1bb4e9db171217182da9ad6e47f7ff0966de1870b9eadcc047dece1818738c1"},
+    {file = "kgmodule_utils-0.36.0.tar.gz", hash = "sha256:4276e33ed6e9275bbe37f8c1e0373403d96f963cda3d09be190a582acad5a397"},
 ]
 
 [package.dependencies]
@@ -6161,14 +6161,14 @@ sql = ["SQLAlchemy (>=2.0.0)"]
 
 [[package]]
 name = "swift-kg"
-version = "0.6.0"
+version = "0.6.1"
 description = "Knowledge graph for Swift codebases -- AST extraction, hybrid semantic+structural search"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "swift_kg-0.6.0-py3-none-any.whl", hash = "sha256:7066d2004acbed596f038f43915b63a30fb5723b4e76ce050bb060c30fd79a76"},
-    {file = "swift_kg-0.6.0.tar.gz", hash = "sha256:d83938cc90ff1a1548d4a4d62f41d404abb85c1a51afba43afb419f446d0a758"},
+    {file = "swift_kg-0.6.1-py3-none-any.whl", hash = "sha256:79a0c9d45ebc2d285eac427de935319f90a3a013e059d2751d0c5c3aecac7651"},
+    {file = "swift_kg-0.6.1.tar.gz", hash = "sha256:b78b572dffadeafd3000b092df84af53a5a8bea274fd9bb2bf6a248e911ef537"},
 ]
 markers = {main = "extra == \"swift\" or extra == \"all\""}
 

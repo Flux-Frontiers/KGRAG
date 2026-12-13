@@ -357,7 +357,7 @@ def synthesize(
 
     if show_context:
         console.print(Rule("Retrieved Context"))
-        console.print(context_block)
+        click.echo(context_block)
         console.print(Rule())
 
     # ── 3. Call inference backend ────────────────────────────────────────────

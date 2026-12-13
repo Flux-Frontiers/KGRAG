@@ -37,7 +37,7 @@ class KGRAG:
 
     Loads adapters from the registry on demand (lazy initialization).
     Individual KG libraries (code-kg, doc-kg, metakg) are optional — if a
-    library is not installed, that KG is silently skipped unless
+    library is not installed, that KG is skipped unless
     ``strict=True``.
 
     **Embedding backend**
@@ -228,7 +228,8 @@ class KGRAG:
 
         Shared engine behind :meth:`query`, :meth:`query_corpus`, and
         :meth:`query_person`.  Unavailable KGs are skipped; failing KGs are
-        skipped unless ``strict=True``.
+        skipped, and named with their error in the result's ``failed``, unless
+        ``strict=True``.
 
         When ``scope`` is given it is pushed into scope-aware adapters and, in
         all cases, applied as a post-filter on the returned hits — so adapters
@@ -246,6 +247,7 @@ class KGRAG:
         all_hits: list[CrossHit] = []
         by_kg: dict[str, list[CrossHit]] = {}
         kgs_queried = 0
+        failed: dict[str, str] = {}
 
         for entry in entries:
             adapter = self._get_adapter(entry)
@@ -264,10 +266,10 @@ class KGRAG:
                 all_hits.extend(hits)
                 by_kg[entry.name] = hits
                 kgs_queried += 1
-            except Exception:  # pylint: disable=broad-exception-caught
+            except Exception as exc:  # pylint: disable=broad-exception-caught
                 if self._strict:
                     raise
-                # Silently skip failing KGs in permissive mode
+                failed[entry.name] = f"{type(exc).__name__}: {exc}"
 
         all_hits.sort(key=lambda h: h.score, reverse=True)
         return CrossQueryResult(
@@ -276,6 +278,7 @@ class KGRAG:
             by_kg=by_kg,
             total_hits=len(all_hits),
             kgs_queried=kgs_queried,
+            failed=failed,
         )
 
     def _federate_pack(
@@ -307,6 +310,7 @@ class KGRAG:
         """
         all_snippets: list[CrossSnippet] = []
         kgs_queried = 0
+        failed: dict[str, str] = {}
 
         for entry in entries:
             adapter = self._get_adapter(entry)
@@ -322,9 +326,10 @@ class KGRAG:
                     ]
                 all_snippets.extend(snippets)
                 kgs_queried += 1
-            except Exception:  # pylint: disable=broad-exception-caught
+            except Exception as exc:  # pylint: disable=broad-exception-caught
                 if self._strict:
                     raise
+                failed[entry.name] = f"{type(exc).__name__}: {exc}"
 
         all_snippets.sort(key=lambda s: s.score, reverse=True)
         approx_tokens = sum(len(s.content.split()) * 4 // 3 for s in all_snippets)
@@ -333,6 +338,7 @@ class KGRAG:
             snippets=all_snippets,
             total_tokens_approx=approx_tokens,
             kgs_queried=kgs_queried,
+            failed=failed,
         )
 
     @staticmethod

@@ -163,6 +163,15 @@ def _get_kgrag():
 # ---------------------------------------------------------------------------
 
 
+def _show_failed(failed: dict[str, str]) -> None:
+    """Warn about each KG that raised during a query and was skipped.
+
+    :param failed: A result's ``failed``: the error of each KG, by name.
+    """
+    for name, error in failed.items():
+        st.warning(f"KG '{name}' failed: {error}")
+
+
 def _kg_kind_badge(kind: str, name: str = "") -> str:
     """Return an HTML badge for a KG kind."""
     color = _KG_KIND_COLOR.get(kind, "#95A5A6")
@@ -460,6 +469,7 @@ def _tab_query(cfg: dict) -> None:
         return
 
     # ── Metrics ───────────────────────────────────────────────────────────
+    _show_failed(result.failed)
     c1, c2, c3 = st.columns(3)
     c1.metric("Total Hits", result.total_hits)
     c2.metric("KGs Queried", result.kgs_queried)
@@ -659,6 +669,7 @@ def _tab_snippets(cfg: dict) -> None:
         return
 
     # ── Metrics ───────────────────────────────────────────────────────────
+    _show_failed(pack.failed)
     c1, c2, c3 = st.columns(3)
     c1.metric("Snippets", len(pack.snippets))
     c2.metric("KGs", pack.kgs_queried)
@@ -937,6 +948,7 @@ def _tab_synthesize(cfg: dict) -> None:
         st.error(f"Context retrieval failed: {exc}")
         return
 
+    _show_failed(pack.failed)
     if not pack.snippets:
         _owl("idle", "Nothing found", "No relevant content in the selected KGs")
         st.warning("No relevant content found in the selected KGs.")
