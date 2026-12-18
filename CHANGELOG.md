@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The `kgrag`, `kgrag-usage` and `new-kg-module` Claude Code skills moved to
+  `plugin/skills/`. `.claude/skills/<name>` is now a symlink to each, and
+  `scripts/install-skill.sh` copies or downloads the `kgrag` skill from the
+  new path.
+- The `kgrag` skill no longer documents IAKG, and its DiaryKG section shows
+  the current `diarykg build . --source`, `query --from/--to` and `entries`
+  commands.
+
 ## [0.26.0] - 2026-12-12
 
 ### Changed

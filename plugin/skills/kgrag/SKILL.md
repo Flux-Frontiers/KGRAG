@@ -1,6 +1,6 @@
 ---
 name: kgrag
-description: "Claude_T orchestrator skill — complete tool decision tree AND CLI reference for the full KGRAG fleet: PyCodeKG, DocKG, MemoryKG, DiaryKG, FTreeKG, AgentKG, MetaboKG, GutenbergKG, IAKG. Use this skill when working in any KGRAG-enabled repo or when the user asks about code, documents, diary, memory, metabolism, filesystem trees, Gutenberg/IA corpora, or self-knowledge queries — via MCP tools or CLI."
+description: "Claude_T orchestrator skill — complete tool decision tree AND CLI reference for the full KGRAG fleet: PyCodeKG, DocKG, MemoryKG, DiaryKG, FTreeKG, AgentKG, MetaboKG, GutenbergKG. Use this skill when working in any KGRAG-enabled repo or when the user asks about code, documents, diary, memory, metabolism, filesystem trees, Gutenberg/IA corpora, or self-knowledge queries — via MCP tools or CLI."
 ---
 
 # Claude_T KGRAG Orchestrator
@@ -31,9 +31,9 @@ scripts/install-kgs.sh doc_kg gutenberg_kg
 REINSTALL=1 scripts/install-kgs.sh
 ```
 
-**Adaptors installed** (in order): `doc_kg` → `pycode_kg` → `gutenberg_kg` → `metabo_kg` → `ftree_kg` → `diary_kg` → `memory_kg` → `agent_kg` → `ia_kg` → `kgrag` (with `[all]` extras)
+**Adaptors installed** (in order): `doc_kg` → `pycode_kg` → `gutenberg_kg` → `metabo_kg` → `ftree_kg` → `diary_kg` → `memory_kg` → `agent_kg` → `kgrag` (with `[all]` extras)
 
-Commands become globally available: `dockg`, `pycodekg`, `gutenkg`, `metabokg`, `ftreekg`, `diarykg`, `memorykg`, `agent-kg`, `iakg`, `kgrag`.
+Commands become globally available: `dockg`, `pycodekg`, `gutenkg`, `metabokg`, `ftreekg`, `diarykg`, `memorykg`, `agent-kg`, `kgrag`.
 
 ---
 
@@ -230,7 +230,8 @@ memorykg-build --repo ~/repos/kgrag \
 
 **Repo:** `../diary_kg` | **Index:** `.diarykg/` | **Commands:** `diarykg`, `diary-transformer`, `diary-embedder`
 
-Samuel Pepys diary, 1660–1669. 41,544 nodes, 581,630 edges.
+Samuel Pepys diary, 1660–1669 (`corpus_pepys`). DiaryKG also indexes a
+folder of dated `.md` entries, such as a project journal.
 
 ### MCP tools — the `diarykg` server
 
@@ -244,12 +245,15 @@ pack(q, k=8)                         ← passage text
 
 ```bash
 # Build
-diarykg build --repo .                     # ingest diary → SQLite + LanceDB
+diarykg build . --source diary.txt         # text diary, or a folder of dated .md
+diarykg build .                            # later: the source is remembered
 diarykg reindex                            # rebuild index from existing data
 
 # Query
 diarykg query "plague London 1665"
 diarykg pack  "Samuel Pepys theatre"
+diarykg query "the fire" --from 1666-09 --to 1666-09   # search one period
+diarykg entries --from 1666-09 --to 1666-09            # list every day of it
 
 # Metadata
 diarykg status
@@ -486,28 +490,6 @@ gutenkg ingest --genre philosophy
 gutenkg authors
 gutenkg snapshot save
 git add corpus/philosophy/ && git commit -m "feat: add philosophy batch"
-```
-
----
-
-## IAKG — Internet Archive knowledge graph
-
-**Repo:** `../ia_kg` | **Corpus:** `corpus/` | **Command:** `iakg`
-
-Lightweight IA downloader that builds DocKG indices and registers them with KGRAG.
-
-### CLI
-
-```bash
-# Download
-iakg download book <ia-identifier> [--genre <g>] [--force]
-iakg download catalog <file>  [--genre <g>]
-iakg download search "query"
-iakg download survey [--genre <g>]
-
-# Build + register
-iakg ingest [--genre <g>] [--force-build] [--force-register] [--push] [--dry-run]
-iakg ingest --list-genres
 ```
 
 ---
