@@ -402,20 +402,15 @@ kgrag info myproject-code
    ```
    ⚠️ **Paths must be absolute (not `~`)**
 
-3. **Use the setup script:**
-   ```bash
-   bash ~/.claude/skills/kgrag/scripts/setup-kgrag-mcp.sh
-   ```
-
-4. **Restart Claude Code:**
+3. **Restart Claude Code:**
    - Fully quit Claude Code (not just close tab)
    - Reopen project
    - Tools should appear
 
-5. **Test MCP server:**
+4. **Test MCP server:**
    ```bash
-   kgrag mcp --help
-   # Should show "MCP server starting..."
+   kgrag mcp --manifest
+   # Prints the server's tools as JSON without opening the graph
    ```
 
 ---

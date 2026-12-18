@@ -124,9 +124,16 @@ kgrag pack "pattern" --out context.md
 **See:** [USAGE.md](USAGE.md#workflow-2-extracting-context-for-llm)
 
 ### Set Up MCP for Claude Code
-```bash
-bash ~/.claude/skills/kgrag/scripts/setup-kgrag-mcp.sh
-# Restart Claude Code
+Add a `kgrag` server to the project's `.mcp.json`, then restart Claude Code:
+```json
+{
+  "mcpServers": {
+    "kgrag": {
+      "command": "kgrag",
+      "args": ["mcp", "--db", "/absolute/path/to/registry.sqlite"]
+    }
+  }
+}
 ```
 **See:** [INSTALLATION.md](INSTALLATION.md#configure-mcp-for-claude-code)
 

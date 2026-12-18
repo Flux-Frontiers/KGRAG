@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `docs/README.md` and `docs/TROUBLESHOOTING.md` no longer tell readers to
+  run `~/.claude/skills/kgrag/scripts/setup-kgrag-mcp.sh`, which no install
+  provides. They show the `.mcp.json` entry instead, and the troubleshooting
+  test step uses `kgrag mcp --manifest`.
+
 ### Changed
 
 - The `kgrag`, `kgrag-usage` and `new-kg-module` Claude Code skills moved to
