@@ -7,13 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- `docs/README.md` and `docs/TROUBLESHOOTING.md` no longer tell readers to
-  run `~/.claude/skills/kgrag/scripts/setup-kgrag-mcp.sh`, which no install
-  provides. They show the `.mcp.json` entry instead, and the troubleshooting
-  test step uses `kgrag mcp --manifest`.
-
 ### Changed
 
 - The `kgrag`, `kgrag-usage` and `new-kg-module` Claude Code skills moved to
@@ -23,6 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `kgrag` skill no longer documents IAKG, and its DiaryKG section shows
   the current `diarykg build . --source`, `query --from/--to` and `entries`
   commands.
+
+### Removed
+
+- The `codekg-thorough-analysis` Claude Code skill. It predated the PyCodeKG
+  rename and had no frontmatter; the `pycodekg-thorough-analysis` skill in
+  pycode_kg replaces it.
+
+### Fixed
+
+- `docs/README.md` and `docs/TROUBLESHOOTING.md` no longer tell readers to
+  run `~/.claude/skills/kgrag/scripts/setup-kgrag-mcp.sh`, which no install
+  provides. They show the `.mcp.json` entry instead, and the troubleshooting
+  test step uses `kgrag mcp --manifest`.
 
 ## [0.26.0] - 2026-12-12
 
