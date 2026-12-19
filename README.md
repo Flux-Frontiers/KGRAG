@@ -384,6 +384,20 @@ It answers the fleet's five canonical tools (`stats`, `query`, `pack`, `get_node
 
 -> [Full MCP reference](docs/MCP.md)
 
+### Claude Code plugins
+
+This repo is the `flux-frontiers` Claude Code marketplace. Each fleet module
+that ships a plugin is listed in `.claude-plugin/marketplace.json`; a plugin
+brings the module's MCP server and skills, and runs the module's globally
+installed tool. Today it lists `pycodekg`:
+
+```
+/plugin marketplace add Flux-Frontiers/KGRAG
+/plugin install pycodekg@flux-frontiers
+```
+
+Turn on auto-update for the marketplace in `/plugin` to get each release.
+
 ---
 
 ## Documentation

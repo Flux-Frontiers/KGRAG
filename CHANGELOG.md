@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `.claude-plugin/marketplace.json`: the `flux-frontiers` Claude Code
+  marketplace. It lists the `pycodekg` plugin from `plugin/` of pycode_kg;
+  add it with `/plugin marketplace add Flux-Frontiers/KGRAG`.
+
 ### Changed
 
 - The `kgrag`, `kgrag-usage` and `new-kg-module` Claude Code skills moved to

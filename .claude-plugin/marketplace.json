@@ -1,0 +1,19 @@
+{
+  "name": "flux-frontiers",
+  "owner": {
+    "name": "Flux-Frontiers",
+    "url": "https://github.com/Flux-Frontiers"
+  },
+  "description": "Claude Code plugins for the KGRAG fleet of knowledge graphs.",
+  "plugins": [
+    {
+      "name": "pycodekg",
+      "description": "PyCodeKG: a semantic and structural knowledge graph of a Python codebase, served over MCP, with its skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/pycode_kg.git",
+        "path": "plugin"
+      }
+    }
+  ]
+}
