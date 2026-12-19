@@ -50,6 +50,42 @@
         "url": "https://github.com/Flux-Frontiers/connectome_kg.git",
         "path": "plugin"
       }
+    },
+    {
+      "name": "tscodekg",
+      "description": "TypeScriptKG: a semantic and structural knowledge graph of a TypeScript or JavaScript codebase, served over MCP, with its skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/tscode_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
+      "name": "swiftkg",
+      "description": "SwiftKG: a semantic and structural knowledge graph of a Swift codebase, served over MCP, with its skills.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/swift_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
+      "name": "vaultkg",
+      "description": "VaultKG: a knowledge graph of an Obsidian-style Markdown vault, built from the links its author wrote, served over MCP, with its skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/vault_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
+      "name": "diarykg",
+      "description": "DiaryKG: a semantic and temporal knowledge graph of a diary or journal, served over MCP, with its skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/diary_kg.git",
+        "path": "plugin"
+      }
     }
   ]
 }
