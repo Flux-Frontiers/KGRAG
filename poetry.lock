@@ -1274,20 +1274,20 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.105.0"
+version = "0.105.1"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "diary_kg-0.105.0-py3-none-any.whl", hash = "sha256:42cf57d33270ac3efafcb7fb20445403cab80c649a9102acdf8d376a6b1c1002"},
-    {file = "diary_kg-0.105.0.tar.gz", hash = "sha256:cdb1915dd3dcd8daca1ee8816805eecdf4451566711842cde8b7dcd23a1eda19"},
+    {file = "diary_kg-0.105.1-py3-none-any.whl", hash = "sha256:16da8741b24f9cefb2d84269b345b346e5564cfbfb2555478cba6765b61aef07"},
+    {file = "diary_kg-0.105.1.tar.gz", hash = "sha256:bdaabdf3083ab95dd682b10bfb2bc77c7b7d097b82ba5470779c032ae4e48808"},
 ]
 markers = {main = "extra == \"diary\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-doc-kg = ">=0.30.0"
+doc-kg = ">=0.31.1"
 kgmodule-utils = {version = ">=0.35.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
@@ -1313,14 +1313,14 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.31.0"
+version = "0.31.1"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "doc_kg-0.31.0-py3-none-any.whl", hash = "sha256:f791e167fb1f36e3d17f435707e03524331a49cec457c489928354365819b84a"},
-    {file = "doc_kg-0.31.0.tar.gz", hash = "sha256:971f4ab71888ae15607f3e5756e9f48461931259529da6e868e81cee71d92923"},
+    {file = "doc_kg-0.31.1-py3-none-any.whl", hash = "sha256:43aadeb530d04d2d92138a535b44ec7b8ba829e0e0370ce3e372397229f1b732"},
+    {file = "doc_kg-0.31.1.tar.gz", hash = "sha256:b5c0e32b086cac92c09bb8caf25805ae23f4441df180957d2c9f8a5a3ab6ecb8"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\""}
 
@@ -2181,14 +2181,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.36.0"
+version = "0.37.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.36.0-py3-none-any.whl", hash = "sha256:a1bb4e9db171217182da9ad6e47f7ff0966de1870b9eadcc047dece1818738c1"},
-    {file = "kgmodule_utils-0.36.0.tar.gz", hash = "sha256:4276e33ed6e9275bbe37f8c1e0373403d96f963cda3d09be190a582acad5a397"},
+    {file = "kgmodule_utils-0.37.0-py3-none-any.whl", hash = "sha256:f08c5ab196abb003cb46ed6384431f752a15f08691f8660b8a1e777abd4ce2bf"},
+    {file = "kgmodule_utils-0.37.0.tar.gz", hash = "sha256:dc0b825bfd5cdff2a8c73ba9346a9bf014583a51eefee53b966831fa2d6086f7"},
 ]
 
 [package.dependencies]
@@ -2660,14 +2660,14 @@ files = [
 
 [[package]]
 name = "memory-kg"
-version = "0.14.0"
+version = "0.14.1"
 description = "A tool to build a semantically searchable knowledge graph from memories"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "memory_kg-0.14.0-py3-none-any.whl", hash = "sha256:b72ed21fad9bf01ae6eb3fd59d235ac94dd945b34a9df414e633ef4071b7ccaa"},
-    {file = "memory_kg-0.14.0.tar.gz", hash = "sha256:9b8f6656ce1fdd478e2b84eeaf39d834166b7fd3ab42f1be7a7a778e0ee66b2f"},
+    {file = "memory_kg-0.14.1-py3-none-any.whl", hash = "sha256:c7c24327ce5556fa408a732336b5e69f796c8b08d918db6f3225c3482d81623e"},
+    {file = "memory_kg-0.14.1.tar.gz", hash = "sha256:3d831da1519e4037121f03410030dd6505d2afd3c4ef2eadf6dc81e1bd4610fb"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\""}
 
