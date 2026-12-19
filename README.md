@@ -389,7 +389,7 @@ It answers the fleet's five canonical tools (`stats`, `query`, `pack`, `get_node
 This repo is the `flux-frontiers` Claude Code marketplace. Each fleet module
 that ships a plugin is listed in `.claude-plugin/marketplace.json`; a plugin
 brings the module's MCP server and skills, and runs the module's globally
-installed tool. Today it lists `pycodekg`:
+installed tool. Today it lists `pycodekg` and `dockg`:
 
 ```
 /plugin marketplace add Flux-Frontiers/KGRAG

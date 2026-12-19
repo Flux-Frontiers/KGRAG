@@ -14,6 +14,15 @@
         "url": "https://github.com/Flux-Frontiers/pycode_kg.git",
         "path": "plugin"
       }
+    },
+    {
+      "name": "dockg",
+      "description": "DocKG: a semantic and structural knowledge graph of a document corpus, served over MCP, with its skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/doc_kg.git",
+        "path": "plugin"
+      }
     }
   ]
 }
