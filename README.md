@@ -390,7 +390,7 @@ This repo is the `flux-frontiers` Claude Code marketplace. Each fleet module
 that ships a plugin is listed in `.claude-plugin/marketplace.json`; a plugin
 brings the module's MCP server and skills, and runs the module's globally
 installed tool. Today it lists `pycodekg`, `dockg`, `ftreekg`, `memorykg`,
-`connkg`, `tscodekg`, `swiftkg`, `vaultkg` and `diarykg`:
+`connkg`, `tscodekg`, `swiftkg`, `vaultkg`, `diarykg` and `agentkg`:
 
 ```
 /plugin marketplace add Flux-Frontiers/KGRAG

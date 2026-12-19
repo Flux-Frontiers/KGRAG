@@ -11,8 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `.claude-plugin/marketplace.json`: the `flux-frontiers` Claude Code
   marketplace. It lists the `pycodekg`, `dockg`, `ftreekg`, `memorykg`,
-  `connkg`, `tscodekg`, `swiftkg`, `vaultkg` and `diarykg` plugins, each
-  from `plugin/` of its own repo; add it with
+  `connkg`, `tscodekg`, `swiftkg`, `vaultkg`, `diarykg` and `agentkg`
+  plugins, each from `plugin/` of its own repo; add it with
   `/plugin marketplace add Flux-Frontiers/KGRAG`.
 
 ### Changed
