@@ -23,6 +23,33 @@
         "url": "https://github.com/Flux-Frontiers/doc_kg.git",
         "path": "plugin"
       }
+    },
+    {
+      "name": "ftreekg",
+      "description": "FTreeKG: a semantic and structural knowledge graph of a file tree, served over MCP, with its skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/ftree_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
+      "name": "memorykg",
+      "description": "MemoryKG: a semantic knowledge graph of a corpus of memories, served over MCP, with its skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/memory_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
+      "name": "connkg",
+      "description": "ConnectomeKG: connectomes (FlyWire, hemibrain, MaleCNS) as knowledge graphs, served over MCP, with its skill.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/connectome_kg.git",
+        "path": "plugin"
+      }
     }
   ]
 }

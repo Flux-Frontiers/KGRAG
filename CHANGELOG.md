@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `.claude-plugin/marketplace.json`: the `flux-frontiers` Claude Code
-  marketplace. It lists the `pycodekg` and `dockg` plugins, each from
-  `plugin/` of its own repo;
-  add it with `/plugin marketplace add Flux-Frontiers/KGRAG`.
+  marketplace. It lists the `pycodekg`, `dockg`, `ftreekg`, `memorykg` and
+  `connkg` plugins, each from `plugin/` of its own repo; add it with
+  `/plugin marketplace add Flux-Frontiers/KGRAG`.
 
 ### Changed
 
