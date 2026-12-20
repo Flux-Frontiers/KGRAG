@@ -95,6 +95,15 @@
         "url": "https://github.com/Flux-Frontiers/agent_kg.git",
         "path": "plugin"
       }
+    },
+    {
+      "name": "genkg",
+      "description": "GenealogyKG: a GEDCOM family tree as a knowledge graph with living people redacted, served over MCP, with its skill. Serves only a project that has a GenealogyKG store.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/genealogy_kg.git",
+        "path": "plugin"
+      }
     }
   ]
 }
