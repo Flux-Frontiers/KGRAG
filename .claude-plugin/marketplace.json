@@ -104,6 +104,11 @@
         "url": "https://github.com/Flux-Frontiers/genealogy_kg.git",
         "path": "plugin"
       }
+    },
+    {
+      "name": "kgrag",
+      "description": "KGRAG: federated search across every registered knowledge graph, served over MCP, with its skills. Serves the registry from any project.",
+      "source": "./plugin"
     }
   ]
 }

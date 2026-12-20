@@ -1,0 +1,20 @@
+{
+  "name": "kgrag",
+  "version": "0.27.0",
+  "description": "Orchestration layer for the KGRAG(tm) components.",
+  "author": {
+    "name": "Eric G. Suchanek, PhD"
+  },
+  "homepage": "https://github.com/Flux-Frontiers/KGRAG",
+  "repository": "https://github.com/Flux-Frontiers/KGRAG",
+  "license": "Elastic-2.0",
+  "keywords": [
+    "knowledge-graph",
+    "code-analysis",
+    "ast",
+    "lancedb",
+    "sqlite",
+    "semantic-search",
+    "kgrag"
+  ]
+}

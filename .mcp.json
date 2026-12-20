@@ -28,35 +28,6 @@
         "TASK_DB_PATH": "${HOME}/.claude/tasks",
         "WORKSPACE_ID": "kgrag"
       }
-    },
-    "pycodekg": {
-      "command": "${HOME}/.local/bin/pycodekg-mcp",
-      "args": [
-        "--repo",
-        "."
-      ]
-    },
-    "dockg": {
-      "command": "${HOME}/.local/bin/dockg",
-      "args": [
-        "mcp",
-        "--repo",
-        "."
-      ]
-    },
-    "kgrag": {
-      "command": ".venv/bin/kgrag",
-      "args": [
-        "mcp"
-      ]
-    },
-    "memorykg": {
-      "command": ".venv/bin/memorykg",
-      "args": [
-        "mcp",
-        "--repo",
-        "."
-      ]
     }
   }
 }
