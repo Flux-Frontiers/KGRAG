@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **The `kgrag` Claude Code plugin.** `plugin/` holds the generated
+  `plugin.json`, `.mcp.json`, `bin/kgrag-mcp` wrapper and tool reference
+  beside the `kgrag`, `kgrag-usage` and `new-kg-module` skills, and the
+  `flux-frontiers` marketplace lists it:
+  `/plugin install kgrag@flux-frontiers`. The plugin serves the registry
+  from any project, through the globally installed tool
+  (`uv tool install 'kg-rag[all]'`). `tests/test_plugin.py` fails when the
+  committed files differ from what `kgrag mcp --write-plugin plugin`
+  generates.
+
+### Changed
+
+- **The quick start installs a tool:** `uv tool install 'kg-rag[all]'`
+  first, `pip install` for library use.
+- **The repo's `.mcp.json` no longer starts `kgrag`, `pycodekg`, `dockg`
+  or `memorykg`.** Their plugins do, and both would start each server twice.
+
 ## [0.27.0] - 2026-12-19
 
 ### Added

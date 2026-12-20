@@ -132,6 +132,22 @@ every fleet server is (FLEET_STANDARDS, "Tools are global"). Claude Desktop does
 not inherit the login shell's `PATH`; give it the absolute path that
 `command -v kgrag` prints.
 
+### Claude Code plugin
+
+The plugin is the shortest route in Claude Code. It starts `kgrag mcp` from
+the global tool in every project and brings the `kgrag`, `kgrag-usage` and
+`new-kg-module` skills:
+
+```
+/plugin marketplace add Flux-Frontiers/KGRAG
+/plugin install kgrag@flux-frontiers
+```
+
+It serves the registry, not the open project, so the same KGs answer
+everywhere. Under the plugin a tool is named
+`mcp__plugin_kgrag_kgrag__<tool>`. With the plugin installed, remove any
+`kgrag` entry from `.mcp.json`, or the server starts twice.
+
 ### Claude Code / Kilo Code (`.mcp.json`)
 
 Add to the project-root `.mcp.json`:

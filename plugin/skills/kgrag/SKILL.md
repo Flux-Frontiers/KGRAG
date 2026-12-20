@@ -513,6 +513,8 @@ kg_imagine(prompt=None, query=None)  <- an image (needs kg-rag[imagine])
 corpus_create / add / remove / delete / info / list / query / pack
 ```
 
+See `references/tools.md` in this skill for every `kgrag` MCP tool and its parameters, generated from the server.
+
 ### CLI
 
 ```bash

@@ -43,7 +43,7 @@ def _build_server(repo: Path, db: Path | None, vectors: Path | None, model: str 
     return build_server(db, repo)
 
 
-mcp_command = add_mcp_command(cli, _build_server)
+mcp_command = add_mcp_command(cli, _build_server, package="kg-rag")
 
 # `--registry`, the pre-0.18 spelling of --db: hidden, mapped, for one minor.
 if mcp_command.callback is None:  # pragma: no cover - add_mcp_command always sets one

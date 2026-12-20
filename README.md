@@ -215,6 +215,15 @@ Internet Archive books are `gutenberg` KGs, served by the GutenbergKG adapter.
 
 ## Quick start
 
+`kgrag` is a command, so install it as a global tool. The Claude Code plugin
+runs this copy:
+
+```bash
+uv tool install 'kg-rag[all]'
+```
+
+To use KGRAG as a library inside a project's virtualenv:
+
 ```bash
 pip install kg-rag
 
@@ -398,14 +407,21 @@ It answers the fleet's five canonical tools (`stats`, `query`, `pack`, `get_node
 This repo is the `flux-frontiers` Claude Code marketplace. Each fleet module
 that ships a plugin is listed in `.claude-plugin/marketplace.json`; a plugin
 brings the module's MCP server and skills, and runs the module's globally
-installed tool. Today it lists `pycodekg`, `dockg`, `ftreekg`, `memorykg`,
-`connkg`, `tscodekg`, `swiftkg`, `vaultkg`, `diarykg`, `agentkg` and
-`genkg`:
+installed tool. Today it lists `kgrag`, `pycodekg`, `dockg`, `ftreekg`,
+`memorykg`, `connkg`, `tscodekg`, `swiftkg`, `vaultkg`, `diarykg`, `agentkg`
+and `genkg`:
 
 ```
 /plugin marketplace add Flux-Frontiers/KGRAG
+/plugin install kgrag@flux-frontiers
 /plugin install pycodekg@flux-frontiers
 ```
+
+The `kgrag` plugin serves the registry (`~/.kgrag/registry.sqlite`, or
+`KGRAG_REGISTRY`), so its 25 tools answer across every registered KG from
+any project. It brings the `kgrag`, `kgrag-usage` and `new-kg-module` skills,
+and it needs the global tool: `uv tool install 'kg-rag[all]'`. A module's
+plugin answers for the project that is open.
 
 Turn on auto-update for the marketplace in `/plugin` to get each release.
 

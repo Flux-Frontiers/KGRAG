@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "kgrag": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/kgrag-mcp",
+      "args": [
+        "--repo",
+        "${CLAUDE_PROJECT_DIR}"
+      ]
+    }
+  }
+}
