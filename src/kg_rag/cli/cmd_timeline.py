@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 import click
-from kg_utils.temporal import OCCURRED_START, TemporalSpan, parse_temporal, read_span
+from kg_utils.temporal import TemporalSpan, check_period, read_span
 from rich import box
 from rich.console import Console
 from rich.table import Table
@@ -77,17 +77,10 @@ def _check_period(date_from: str | None, date_to: str | None) -> None:
     :param date_to: The ``--to`` value.
     :raises click.UsageError: If either is not an ISO date, or they are reversed.
     """
-    for bound in (date_from, date_to):
-        try:
-            parse_temporal(bound)
-        except ValueError as exc:
-            raise click.UsageError(
-                f"not a date: {bound!r} (use 2026, 2026-10 or 2026-10-06)"
-            ) from exc
-    if date_from and date_to:
-        last = read_span({OCCURRED_START: date_to})
-        if last and not last.overlaps(date_from):
-            raise click.UsageError(f"--from {date_from} is after --to {date_to}")
+    try:
+        check_period(date_from, date_to)
+    except ValueError as exc:
+        raise click.UsageError(str(exc)) from exc
 
 
 @cli.command("timeline")

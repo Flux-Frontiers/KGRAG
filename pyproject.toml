@@ -94,7 +94,7 @@ packages = [{ include = "kg_rag", from = "src" }]
 # ---------------------------------------------------------------------------
 [project]
 name = "kg-rag"
-version = "0.26.0"
+version = "0.27.0"
 description = "Orchestration layer for the KGRAG(tm) components."
 readme = "README.md"
 license = "Elastic-2.0"
@@ -132,7 +132,7 @@ dependencies = [
     # every KG's constructor, and kg_utils.contract names the call shape.
     # [semantic] brings sentence-transformers, torch and transformers: the
     # embedder kgrag shares across KGs is kg_utils.embedder's.
-    "kgmodule-utils[mcp,semantic]>=0.35.0",
+    "kgmodule-utils[mcp,semantic]>=0.37.0",
     "numpy>=1.24.0",
     "rich>=14.3.3,<15",
     # Capped below 6 here: the SDK's [semantic] does not cap it, and a fresh
@@ -226,7 +226,7 @@ typescript = [
 # the floor because 0.27.0's [ingest] declared pymupdf4llm>=1.28.2, which
 # now resolves to the empty pymupdf4llm 2.0 placeholder (no PDF code).
 ingest = [
-    "kgmodule-utils[ingest]>=0.35.0",
+    "kgmodule-utils[ingest]>=0.37.0",
 ]
 # Image generation: `kgrag imagine` and the kg_imagine MCP tool. imagewright
 # is the image client (a server over HTTP, or OpenAI); kgmodule-utils'
@@ -236,7 +236,7 @@ ingest = [
 # both new there.
 imagine = [
     "imagewright>=0.2.0",
-    "kgmodule-utils[synthesis]>=0.35.0",
+    "kgmodule-utils[synthesis]>=0.37.0",
 ]
 # FLUX.2 Klein in the calling process, with no image server (Apple Silicon).
 # mflux is named directly: listing imagewright[flux] here beside the plain

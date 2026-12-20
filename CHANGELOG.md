@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-19
+
 ### Added
 
 - `.claude-plugin/marketplace.json`: the `flux-frontiers` Claude Code
@@ -24,6 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `kgrag` skill no longer documents IAKG, and its DiaryKG section shows
   the current `diarykg build . --source`, `query --from/--to` and `entries`
   commands.
+- `kgrag timeline` checks `--from` and `--to` with kgmodule-utils'
+  `check_period` instead of its own copy. A reversed period now reads
+  `start '2026-10' is after end '2026-09'`; it is still a usage error with
+  exit code 2.
+- **Requires kgmodule-utils 0.37.0**, for `check_period`; the `ingest` and
+  `synthesis` extras take the same floor.
+- The lock carries the fleet's plugin releases: pycode-kg and doc-kg
+  0.32.0, memory-kg 0.15.0, diary-kg 0.106.0, ftree-kg 0.22.0, tscode-kg
+  0.10.0, connectome-kg 0.12.0, swift-kg 0.7.0, vault-kg 0.7.0, agent-kg
+  0.18.0 and genealogy-kg 0.10.0. agent-kg 0.18.0 fixes its summarizer
+  with anthropic 2.x.
 
 ### Removed
 

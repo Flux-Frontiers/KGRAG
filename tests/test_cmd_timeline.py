@@ -162,7 +162,7 @@ class TestCommandSurface:
         [
             (["--from", "last week"], "not a date: 'last week'"),
             (["--to", "2026-13"], "not a date: '2026-13'"),
-            (["--from", "2026-10", "--to", "2026-09"], "--from 2026-10 is after --to 2026-09"),
+            (["--from", "2026-10", "--to", "2026-09"], "start '2026-10' is after end '2026-09'"),
         ],
     )
     def test_a_bad_period_is_an_error_not_an_empty_timeline(self, runner, tmp_path, args, message):

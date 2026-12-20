@@ -1,41 +1,40 @@
-# Release Notes - v0.26.0
+# Release Notes - v0.27.0
 
-> Released: 2026-12-12
+> Released: 2026-12-19
 
-kg-rag 0.26.0 makes time queries on a diary work as you would expect, and
-stops hiding two kinds of trouble: a knowledge graph that fails in the middle
-of a search, and text that was lost when a pack was printed.
+kg-rag 0.27.0 moves the whole fleet forward at once. The lock now carries the
+release of every module that ships a Claude Code plugin, and the KGRAG
+repository is the `flux-frontiers` marketplace from which those plugins
+install.
 
 ## What changed
 
-**Dates.** `kgrag timeline --from 2026-10 --to 2026-10` now searches a diary
-only inside October. Before, kgrag took the diary's best matches from all
-years and then applied the dates, so a month with plenty of entries could
-come back empty. The same holds for any query or pack with a
-`QueryScope.time_range`. Other kinds of KG still apply the dates after the
-search, so raise `-k` for those. A date that cannot be read, or a range that
-runs backward, is now an error instead of an empty timeline.
+**The `flux-frontiers` marketplace.** `.claude-plugin/marketplace.json` lists
+eleven plugins: `pycodekg`, `dockg`, `ftreekg`, `memorykg`, `connkg`,
+`tscodekg`, `swiftkg`, `vaultkg`, `diarykg`, `agentkg` and `genkg`. Each
+plugin brings its module's MCP server and skills, and runs the module's
+globally installed tool. Add the marketplace with
+`/plugin marketplace add Flux-Frontiers/KGRAG`. Claude Code reads the
+marketplace from GitHub, so it does not depend on this release.
 
-**Failures.** When a KG raised an error during a federated query, kgrag
-skipped it and said nothing. If it was the only KG, the CLI claimed that none
-was registered. Each failure is now reported with the KG's name and its error:
-on stderr, in a printed pack, in the web app, and as `failed` in JSON objects
-and MCP results. The other KGs still answer.
+**Fleet releases in the lock.** pycode-kg and doc-kg 0.32.0, memory-kg
+0.15.0, diary-kg 0.106.0, ftree-kg 0.22.0, tscode-kg 0.10.0, connectome-kg
+0.12.0, swift-kg 0.7.0, vault-kg 0.7.0, agent-kg 0.18.0 and genealogy-kg
+0.10.0. agent-kg 0.18.0 fixes its summarizer with anthropic 2.x, and
+genealogy-kg 0.10.0 keeps more details of living people out of packs.
 
-**Printed packs.** `kgrag pack` and `kgrag corpus pack` dropped bracketed
-words when printing to the terminal or a pipe, so `list[str]` became `list`,
-and wrapped long lines. If you piped a pack into a model, it read altered code.
-Packs written with `--out` were correct.
+**One date check.** `kgrag timeline` now checks `--from` and `--to` with
+kgmodule-utils' `check_period`, the same check DiaryKG uses. A reversed
+period is still a usage error; only the wording of its message changed.
 
-**Building a new KG.** The `new-kg-module` skill produced a package that
-kgrag could not serve. It now uses the current base class, and the developer
-guide describes that class.
+**Skills.** The `kgrag`, `kgrag-usage` and `new-kg-module` skills moved to
+`plugin/skills/`. The outdated `codekg-thorough-analysis` skill is gone.
 
 ## Upgrading
 
-The `diary` extra needs diary-kg 0.105.0. No rebuild or registry change is
-needed. If your code compares kgrag's JSON or MCP results key by key, expect
-the new `failed` key.
+Requires kgmodule-utils 0.37.0. No rebuild is needed. A script that matched
+the old `--from ... is after --to ...` message must match
+`start '...' is after end '...'` instead.
 
 ---
 
