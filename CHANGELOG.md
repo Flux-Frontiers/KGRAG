@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first, `pip install` for library use.
 - **The repo's `.mcp.json` no longer starts `kgrag`, `pycodekg`, `dockg`
   or `memorykg`.** Their plugins do, and both would start each server twice.
+- **The Claude Copilot servers are gone** from `.mcp.json` and
+  `.claude/claude_code_config.json`: `copilot-memory`, `skills-copilot` and
+  `task-copilot` were not used.
+- **Relocked to current releases**, including kgmodule-utils 0.39.1, doc-kg
+  0.32.1, diary-kg 0.107.0, connectome-kg 0.13.0 and vault-kg 0.8.0. No
+  dependency floor changed.
 
 ## [0.27.0] - 2026-12-19
 

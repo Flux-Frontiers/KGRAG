@@ -1,33 +1,3 @@
 {
-  "mcpServers": {
-    "copilot-memory": {
-      "command": "node",
-      "args": [
-        "${HOME}/.claude/copilot/mcp-servers/copilot-memory/dist/index.js"
-      ],
-      "env": {
-        "MEMORY_PATH": "${HOME}/.claude/memory",
-        "WORKSPACE_ID": "kgrag"
-      }
-    },
-    "skills-copilot": {
-      "command": "node",
-      "args": [
-        "${HOME}/.claude/copilot/mcp-servers/skills-copilot/dist/index.js"
-      ],
-      "env": {
-        "LOCAL_SKILLS_PATH": ".claude/skills"
-      }
-    },
-    "task-copilot": {
-      "command": "node",
-      "args": [
-        "${HOME}/.claude/copilot/mcp-servers/task-copilot/dist/index.js"
-      ],
-      "env": {
-        "TASK_DB_PATH": "${HOME}/.claude/tasks",
-        "WORKSPACE_ID": "kgrag"
-      }
-    }
-  }
+  "mcpServers": {}
 }
