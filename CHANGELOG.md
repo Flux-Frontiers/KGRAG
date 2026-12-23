@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-12-22
+
 ### Added
 
 - **The `kgrag` Claude Code plugin.** `plugin/` holds the generated
@@ -30,7 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `task-copilot` were not used.
 - **Relocked to current releases**, including kgmodule-utils 0.39.1, doc-kg
   0.32.1, diary-kg 0.107.0, connectome-kg 0.13.0 and vault-kg 0.8.0. No
-  dependency floor changed.
+  dependency floor changed. The lock holds transformers at 5.24.1: 5.25.0
+  and later need huggingface-hub 2.4.0, and mflux, used by the
+  `imagine-local` extra, needs one below 2.0. An install without that extra
+  can take the newer transformers.
 
 ## [0.27.0] - 2026-12-19
 
