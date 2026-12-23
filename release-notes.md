@@ -1,40 +1,39 @@
-# Release Notes - v0.27.0
+# Release Notes - v0.28.0
 
-> Released: 2026-12-19
+> Released: 2026-12-22
 
-kg-rag 0.27.0 moves the whole fleet forward at once. The lock now carries the
-release of every module that ships a Claude Code plugin, and the KGRAG
-repository is the `flux-frontiers` marketplace from which those plugins
-install.
+kg-rag 0.28.0 gives KGRAG its own Claude Code plugin. One install puts
+federated search over every registered knowledge graph into any project, with
+the skills that explain how to use it.
 
 ## What changed
 
-**The `flux-frontiers` marketplace.** `.claude-plugin/marketplace.json` lists
-eleven plugins: `pycodekg`, `dockg`, `ftreekg`, `memorykg`, `connkg`,
-`tscodekg`, `swiftkg`, `vaultkg`, `diarykg`, `agentkg` and `genkg`. Each
-plugin brings its module's MCP server and skills, and runs the module's
-globally installed tool. Add the marketplace with
-`/plugin marketplace add Flux-Frontiers/KGRAG`. Claude Code reads the
-marketplace from GitHub, so it does not depend on this release.
+**The `kgrag` plugin.** The `flux-frontiers` marketplace now lists KGRAG
+beside the eleven module plugins. Install it with
+`/plugin install kgrag@flux-frontiers`. It serves your registry rather than
+the project that is open, so the same graphs answer everywhere, and it brings
+the `kgrag`, `kgrag-usage` and `new-kg-module` skills. A test keeps the
+committed plugin files equal to what the server generates.
 
-**Fleet releases in the lock.** pycode-kg and doc-kg 0.32.0, memory-kg
-0.15.0, diary-kg 0.106.0, ftree-kg 0.22.0, tscode-kg 0.10.0, connectome-kg
-0.12.0, swift-kg 0.7.0, vault-kg 0.7.0, agent-kg 0.18.0 and genealogy-kg
-0.10.0. agent-kg 0.18.0 fixes its summarizer with anthropic 2.x, and
-genealogy-kg 0.10.0 keeps more details of living people out of packs.
+**Installing as a tool.** The quick start now begins with
+`uv tool install 'kg-rag[all]'`, because the plugin runs the global `kgrag`
+command. `pip install kg-rag` remains the route for library use.
 
-**One date check.** `kgrag timeline` now checks `--from` and `--to` with
-kgmodule-utils' `check_period`, the same check DiaryKG uses. A reversed
-period is still a usage error; only the wording of its message changed.
+**Current releases in the lock.** The development lock moves to
+kgmodule-utils 0.39.1, doc-kg 0.32.1, diary-kg 0.107.0, connectome-kg 0.13.0
+and vault-kg 0.8.0, along with current third-party packages. transformers
+stays at 5.24.1 there, because mflux, used by the `imagine-local` extra, does
+not yet accept the huggingface-hub that newer transformers releases need.
 
-**Skills.** The `kgrag`, `kgrag-usage` and `new-kg-module` skills moved to
-`plugin/skills/`. The outdated `codekg-thorough-analysis` skill is gone.
+**Repository configuration.** The repository's own `.mcp.json` no longer
+starts any servers; the plugins do that now.
 
 ## Upgrading
 
-Requires kgmodule-utils 0.37.0. No rebuild is needed. A script that matched
-the old `--from ... is after --to ...` message must match
-`start '...' is after end '...'` instead.
+No rebuild is needed and no minimum version changed. To use the plugin,
+install or upgrade the global tool first. If a project's `.mcp.json` already
+has a `kgrag` entry, remove it once the plugin is installed, or the server
+starts twice.
 
 ---
 
