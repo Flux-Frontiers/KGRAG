@@ -412,7 +412,7 @@ It answers the fleet's five canonical tools (`stats`, `query`, `pack`, `get_node
 
 -> [Full MCP reference](docs/MCP.md)
 
-### Claude Code plugins
+### Claude Code and Codex plugins
 
 This repo is the `flux-frontiers` Claude Code marketplace. Each fleet module
 that ships a plugin is listed in `.claude-plugin/marketplace.json`; a plugin
@@ -434,6 +434,15 @@ and it needs the global tool: `uv tool install 'kg-rag[all]'`. A module's
 plugin answers for the project that is open.
 
 Turn on auto-update for the marketplace in `/plugin` to get each release.
+
+Codex reads the same marketplace. `agentkg`, `diarykg`, `kgrag` and
+`pycodekg` carry the Codex files:
+
+```bash
+codex plugin marketplace add Flux-Frontiers/KGRAG
+codex plugin add kgrag@flux-frontiers
+codex plugin add pycodekg@flux-frontiers
+```
 
 ---
 

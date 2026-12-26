@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The `kgrag` plugin also installs in Codex, from the same `flux-frontiers`
+  marketplace. It forwards `KGRAG_REGISTRY`, `KGRAG_LLAMA_MODEL`,
+  `KG_EMBED_ENDPOINT` and the `IMAGE_*` settings to the server, which Codex
+  otherwise starts without them. It forwards no API key.
+
+### Changed
+
+- Requires `kgmodule-utils>=0.40.0`, for the generated Codex files.
+
 ## [0.28.0] - 2026-12-22
 
 ### Added
