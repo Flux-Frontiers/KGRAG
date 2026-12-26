@@ -148,6 +148,23 @@ everywhere. Under the plugin a tool is named
 `mcp__plugin_kgrag_kgrag__<tool>`. With the plugin installed, remove any
 `kgrag` entry from `.mcp.json`, or the server starts twice.
 
+### Codex plugin
+
+The same plugin installs in Codex and runs the same global tool:
+
+```bash
+codex plugin marketplace add Flux-Frontiers/KGRAG
+codex plugin add kgrag@flux-frontiers
+```
+
+Codex passes a server only the environment variables its plugin names. This
+one names `KGRAG_REPO`, `KGRAG_REGISTRY`, `KGRAG_MODEL_DIR`,
+`KGRAG_LLAMA_MODEL`, `KG_EMBED_DEVICE`, `KG_EMBED_ENDPOINT`, `IMAGE_BACKEND`,
+`IMAGE_ENDPOINT`, `IMAGE_MODEL` and `IMAGE_STEPS`. It names no API key, so
+`kg_imagine` cannot use an image service that needs one under Codex. Remove
+any `[mcp_servers.kgrag]` entry from `.codex/config.toml`: it takes
+precedence over the plugin's server.
+
 ### Claude Code / Kilo Code (`.mcp.json`)
 
 Add to the project-root `.mcp.json`:

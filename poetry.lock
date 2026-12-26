@@ -2,20 +2,20 @@
 
 [[package]]
 name = "agent-kg"
-version = "0.18.0"
+version = "0.19.0"
 description = "Conversational memory as a knowledge graph"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "agent_kg-0.18.0-py3-none-any.whl", hash = "sha256:de148904c59435ce91276e36568e55f231342ab7e82da9314c08d839e247186c"},
-    {file = "agent_kg-0.18.0.tar.gz", hash = "sha256:d262158479a450096a763e817dff9ff18218680e19b39549a1038a287ca0114b"},
+    {file = "agent_kg-0.19.0-py3-none-any.whl", hash = "sha256:a87fea5421eff0c13129a1dd757190b29fc3b997d793eb19249f289623ff7fad"},
+    {file = "agent_kg-0.19.0.tar.gz", hash = "sha256:2c2a0b3bba1d8f03bc67e2d5c380be007edcb8cdadacf1888a05cf275ba81829"},
 ]
 markers = {main = "extra == \"agent\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 numpy = ">=1.24.0"
 rich = ">=14.0.0"
 safetensors = ">=0.5.0"
@@ -1338,21 +1338,21 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.107.0"
+version = "0.108.0"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "diary_kg-0.107.0-py3-none-any.whl", hash = "sha256:4e1234e8e4493d6fc843e151cc6dc9679c8e50499746b39d9045e01d6a3f9fcc"},
-    {file = "diary_kg-0.107.0.tar.gz", hash = "sha256:17c5e17560be826ee22614c791e85cafbcd483f2bb3cf40ea4cd4e762e4e2d73"},
+    {file = "diary_kg-0.108.0-py3-none-any.whl", hash = "sha256:53047f6749f585ae0afb1742f7c03c06a017e6cad2420899acdd703bba3c437f"},
+    {file = "diary_kg-0.108.0.tar.gz", hash = "sha256:5f8b00b3f74fdb0d9eb2d51fb594184d5a7c19099491c8bc6aebe7da539e7fe5"},
 ]
 markers = {main = "extra == \"diary\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
 doc-kg = ">=0.31.1"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
 rich = ">=14.3.3,<15"
@@ -2269,14 +2269,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.39.1"
+version = "0.40.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.39.1-py3-none-any.whl", hash = "sha256:9d0b5dcc3348406de64c8a42db0a4bbb5a2fb8e64faf951487b041083b854241"},
-    {file = "kgmodule_utils-0.39.1.tar.gz", hash = "sha256:e92e8d23f29a0d4f6dd01431f53a317a592eee792dcaed7bd72b0922a4080e45"},
+    {file = "kgmodule_utils-0.40.0-py3-none-any.whl", hash = "sha256:e4bcd06e787c25c4cbdeeaa498eb0655b5bb89d6dad385f839819a5cecf8277a"},
+    {file = "kgmodule_utils-0.40.0.tar.gz", hash = "sha256:67e19182d414da8002e37fa8c267d7f7950234102927e88e6dec3a51e90860a3"},
 ]
 
 [package.dependencies]
@@ -4760,20 +4760,20 @@ markers = {main = "extra == \"connectome\" or extra == \"all\""}
 
 [[package]]
 name = "pycode-kg"
-version = "0.32.0"
+version = "0.34.0"
 description = "A tool to build a searchable knowledge graph from Python repositories"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "pycode_kg-0.32.0-py3-none-any.whl", hash = "sha256:6fc809a030e13020e42227c54e86a59e0f95bb68df4eb3edfe36b502cc49da5a"},
-    {file = "pycode_kg-0.32.0.tar.gz", hash = "sha256:5870ed170f61ae24bbb1af590260d4d32bd17ddbaf1c2907b03f82ed2389ae02"},
+    {file = "pycode_kg-0.34.0-py3-none-any.whl", hash = "sha256:69a9fd9bff1f635ec5f1bd23045156fd82ca7cae03d1b86bb14babd8f7cb310f"},
+    {file = "pycode_kg-0.34.0.tar.gz", hash = "sha256:69434f8a0d2fc53122a9c429147f94b13e06e9e111344a8fc958bd5bf40d46bd"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp", "semantic", "viz3d"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "semantic", "viz3d"]}
 networkx = ">=3.0"
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
@@ -8076,4 +8076,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "37067e551605f5b69163bdc2aa73175b74b320682d305ec58fae639288fec998"
+content-hash = "53d231bf3eb0e03740ecfb619ea5986229b5a5f0fe49a0197a562c8da539ce6c"

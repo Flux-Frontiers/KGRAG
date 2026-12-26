@@ -43,7 +43,19 @@ def _build_server(repo: Path, db: Path | None, vectors: Path | None, model: str 
     return build_server(db, repo)
 
 
-mcp_command = add_mcp_command(cli, _build_server, package="kg-rag")
+#: Variables the server reads beyond the SDK's own. Codex passes a server only
+#: the ones its plugin names. API keys are left out on purpose.
+MCP_ENV_VARS = (
+    "KGRAG_REGISTRY",
+    "KGRAG_LLAMA_MODEL",
+    "KG_EMBED_ENDPOINT",
+    "IMAGE_BACKEND",
+    "IMAGE_ENDPOINT",
+    "IMAGE_MODEL",
+    "IMAGE_STEPS",
+)
+
+mcp_command = add_mcp_command(cli, _build_server, package="kg-rag", env_vars=MCP_ENV_VARS)
 
 # `--registry`, the pre-0.18 spelling of --db: hidden, mapped, for one minor.
 if mcp_command.callback is None:  # pragma: no cover - add_mcp_command always sets one
