@@ -21,6 +21,7 @@ local Hugging Face cache, which keeps CI off the Hub.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import sqlite3
 from datetime import UTC, datetime
@@ -83,6 +84,20 @@ GEDCOM = """0 HEAD
 1 MARR
 2 DATE 1845
 0 TRLR
+"""
+
+KGML = """<?xml version="1.0"?>
+<pathway name="path:hsa00010" org="hsa" number="00010" title="Glycolysis">
+  <entry id="1" name="cpd:C00031" type="compound"/>
+  <entry id="2" name="cpd:C00668" type="compound"/>
+  <entry id="3" name="hsa:3098" type="gene" reaction="rn:R00299">
+    <graphics name="HK1, hexokinase"/>
+  </entry>
+  <reaction id="3" name="rn:R00299" type="irreversible">
+    <substrate id="1" name="cpd:C00031"/>
+    <product id="2" name="cpd:C00668"/>
+  </reaction>
+</pathway>
 """
 
 
@@ -202,6 +217,18 @@ def shelved_doc_kg(tmp_path_factory) -> Path:
         root, model=MODEL, enable_topics=False, enable_entities=False, enable_keywords=False
     ).build(wipe=True, discover_similar=False)
     return root
+
+
+@pytest.fixture(scope="module")
+def metabolic_kg(tmp_path_factory) -> KGEntry:
+    """A real MetaKG over a one-reaction KEGG pathway."""
+    MetaKG = pytest.importorskip("metabokg").MetaKG
+    root = tmp_path_factory.mktemp("metabolic")
+    (root / "hsa00010.kgml").write_text(KGML)
+    db, vectors = root / ".metabokg" / "hsa.sqlite", root / ".metabokg" / "vectors.sqlite"
+    with MetaKG(db_path=db, vectors_path=vectors) as kg:
+        kg.build(data_dir=root, enrich=False, seed_kinetics=False)
+    return _entry("glycolysis", KGKind.META, root, db, vectors)
 
 
 @pytest.fixture(scope="module")
@@ -627,3 +654,26 @@ class TestTheSharedEmbedderIsTheOneCalled:
     def test_genealogy(self, genealogy_kg, counting):
         _, entry = genealogy_kg
         assert self._uses(entry, counting, "John Hartwell")
+
+
+class TestMetabolic:
+    def test_a_query_finds_the_pathway(self, metabolic_kg):
+        hits = make_adapter(metabolic_kg).query("glycolysis pathway", k=4)
+        assert "Glycolysis" in [h.name for h in hits]
+        assert all(0.0 < h.score <= 1.0 for h in hits)
+
+    def test_a_pack_holds_the_text_and_score_of_each_hit(self, metabolic_kg):
+        adapter = make_adapter(metabolic_kg)
+        hits = adapter.query("glycolysis pathway", k=4)
+        snippets = adapter.pack("glycolysis pathway", k=4)
+        assert {s.node_id: s.score for s in snippets} == {h.node_id: h.score for h in hits}
+        assert [s.score for s in snippets] == sorted((s.score for s in snippets), reverse=True)
+        pathway = next(s for s in snippets if s.node_id.startswith("pwy:"))
+        assert "Glycolysis" in pathway.content and "Substrates" in pathway.content
+
+    def test_the_floor_drops_an_off_topic_pack(self, metabolic_kg):
+        assert make_adapter(metabolic_kg).pack(OFF_TOPIC, semantic_floor=FLOOR) == []
+
+    def test_the_vectors_are_found_beside_the_store(self, metabolic_kg):
+        entry = dataclasses.replace(metabolic_kg, vectors_path=None)
+        assert make_adapter(entry).query("glycolysis pathway")

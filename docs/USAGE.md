@@ -223,6 +223,9 @@ kgrag register my-docs doc ~/repos/myproject \
 
 # All supported kinds (stubbed ones can be registered but won't query)
 kgrag register my-diary  diary  ~/data/journal
+# metabo-kg names its database after the organism, so give the path
+kgrag register human-metabolism meta ~/data/hsa_pathways \
+    --sqlite ~/data/hsa_pathways/.metabokg/hsa.sqlite
 kgrag register case-law  legal  ~/data/legal
 ```
 
