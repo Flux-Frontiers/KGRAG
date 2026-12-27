@@ -14,9 +14,10 @@ from pathlib import Path
 import click
 from rich import box
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
-from kg_rag.cli.failures import report_failed
+from kg_rag.cli.failures import fail_if_none_answered, report_failed
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import context_option, k_option, kind_option, registry_option
 from kg_rag.orchestrator import KGRAG
@@ -191,12 +192,15 @@ def query(query_text, k, kind, scope, output_json, min_score, semantic_floor, re
             )
 
     report_failed(result.failed)
-    if result.kgs_queried == 0:
-        if not result.failed:
-            console.print(
-                "[yellow]No available KGs to query. Register and build some first.[/yellow]"
-            )
-        return
+    if not output_json:
+        fail_if_none_answered(result)
+    if result.kgs_queried == 0 and not result.failed:
+        # On stderr with --json, so that stdout stays parseable.
+        Console(stderr=output_json).print(
+            "[yellow]No available KGs to query. Register and build some first.[/yellow]"
+        )
+        if not output_json:
+            return
 
     if output_json:
         import json  # pylint: disable=import-outside-toplevel
@@ -215,10 +219,11 @@ def query(query_text, k, kind, scope, output_json, min_score, semantic_floor, re
             for h in result.hits
         ]
         console.print_json(json.dumps(data))
+        fail_if_none_answered(result)
         return
 
     table = Table(
-        title=f"Query: {query_text!r}  [{result.total_hits} hits across {result.kgs_queried} KG(s)]",
+        title=f"Query: {escape(repr(query_text))}  [{result.total_hits} hits across {result.kgs_queried} KG(s)]",
         box=box.ROUNDED,
         show_lines=True,
     )
@@ -232,11 +237,11 @@ def query(query_text, k, kind, scope, output_json, min_score, semantic_floor, re
     for h in result.hits:
         table.add_row(
             f"{h.score:.3f}",
-            h.kg_name,
+            escape(h.kg_name),
             h.kg_kind.value,
-            h.name,
-            h.kind,
-            (h.summary[:80] + "...") if len(h.summary) > 80 else h.summary,
+            escape(h.name),
+            escape(h.kind),
+            escape((h.summary[:80] + "...") if len(h.summary) > 80 else h.summary),
         )
 
     console.print(table)
@@ -288,8 +293,8 @@ def pack(query_text, k, context, kind, scope, out, semantic_floor, registry):
 
     if result.kgs_queried == 0:
         report_failed(result.failed)
-        if not result.failed:
-            console.print("[yellow]No available KGs to query.[/yellow]")
+        fail_if_none_answered(result)
+        console.print("[yellow]No available KGs to query.[/yellow]")
         return
 
     rendered = result.render()  # names the KGs that failed

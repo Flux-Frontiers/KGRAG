@@ -15,9 +15,10 @@ import click
 from kg_utils.temporal import TemporalSpan, check_period, read_span
 from rich import box
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
-from kg_rag.cli.failures import report_failed
+from kg_rag.cli.failures import fail_if_none_answered, report_failed
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import k_option, kind_option, registry_option
 from kg_rag.orchestrator import KGRAG
@@ -144,12 +145,15 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
         )
 
     report_failed(result.failed)
-    if result.kgs_queried == 0:
-        if not result.failed:
-            console.print(
-                "[yellow]No available KGs to query. Register and build some first.[/yellow]"
-            )
-        return
+    if not output_json:
+        fail_if_none_answered(result)
+    if result.kgs_queried == 0 and not result.failed:
+        # On stderr with --json, so that stdout stays parseable.
+        Console(stderr=output_json).print(
+            "[yellow]No available KGs to query. Register and build some first.[/yellow]"
+        )
+        if not output_json:
+            return
 
     dated: list[tuple[TemporalSpan, CrossHit]] = []
     undated: list[CrossHit] = []
@@ -188,13 +192,14 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
             "failed": result.failed,
         }
         console.print_json(json.dumps(payload))
+        fail_if_none_answered(result)
         return
 
     window = ""
     if date_from or date_to:
         window = f"  [{date_from or '…'} → {date_to or '…'}]"
     table = Table(
-        title=f"Timeline: {query_text!r}{window}  "
+        title=f"Timeline: {escape(repr(query_text))}{window}  "
         f"[{len(dated)} dated across {result.kgs_queried} KG(s)]",
         box=box.ROUNDED,
         show_lines=False,
@@ -208,10 +213,10 @@ def timeline(query_text, date_from, date_to, k, kind, output_json, min_score, re
     for span, hit in dated:
         table.add_row(
             _when(span, hit.metadata),
-            hit.kg_name,
+            escape(hit.kg_name),
             hit.kg_kind.value,
-            hit.name,
-            (hit.summary[:60] + "…") if len(hit.summary) > 60 else hit.summary,
+            escape(hit.name),
+            escape((hit.summary[:60] + "…") if len(hit.summary) > 60 else hit.summary),
         )
 
     if not dated:

@@ -183,7 +183,6 @@ def imagine(
                     k=k,
                     kinds=[KGKind.from_str(kind)] if kind else None,
                     corpus=corpus,
-                    reg_path=reg_path,
                     context_lines=CONTEXT_LINES,
                     # Wider than k: hits with no text are dropped before the cut.
                     max_context=k * FETCH_FACTOR,

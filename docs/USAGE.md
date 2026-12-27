@@ -304,6 +304,12 @@ kgrag pack  QUERY_TEXT [-k N] [--kind KIND] [--context N] [--out FILE]
 (verse, disulfide, pdbfile, legal, person, ia) return no hits, and any other
 kind returns none until its backing library is installed.
 
+A KG that fails is named on stderr with its error, and the others still
+answer. If every KG that was searched fails, the command exits 1. This also
+holds for `timeline`, `synthesize`, `imagine --query`, `corpus query`,
+`corpus pack` and their `corpus person` forms. With `--json`, stdout is valid
+JSON in each case.
+
 ---
 
 ### Corpus Commands

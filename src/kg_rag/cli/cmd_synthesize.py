@@ -28,6 +28,7 @@ from pathlib import Path
 import click
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.markup import escape
 from rich.rule import Rule
 
 from kg_rag.cli.group import cli
@@ -97,7 +98,7 @@ def _call_ollama(
                     chunk = json.loads(line)
                     token = chunk.get("response", "")
                     full_text += token
-                    console.print(token, end="", highlight=False)
+                    console.print(token, end="", highlight=False, markup=False)
                     if chunk.get("done"):
                         break
             console.print()  # final newline
@@ -178,7 +179,7 @@ def _call_openai_compat(
                     ) or ""
                     full_text += token
                     if token:
-                        console.print(token, end="", highlight=False)
+                        console.print(token, end="", highlight=False, markup=False)
             console.print()
             return full_text
         else:
@@ -324,7 +325,7 @@ def synthesize(
     reg_path = Path(registry).resolve() if registry else None
 
     # ── 1. Retrieve context from KGs ────────────────────────────────────────
-    console.print(f"[dim]Retrieving context for:[/dim] [bold]{query_text}[/bold]")
+    console.print(f"[dim]Retrieving context for:[/dim] [bold]{escape(query_text)}[/bold]")
 
     with KGRAG(registry_path=reg_path) as kg:
         snippets, kgs_queried = retrieve_snippets(
@@ -333,7 +334,6 @@ def synthesize(
             k=k,
             kinds=kinds,
             corpus=corpus,
-            reg_path=reg_path,
             context_lines=context_lines,
             max_context=max_context,
         )

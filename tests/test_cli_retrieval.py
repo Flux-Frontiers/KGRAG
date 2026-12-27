@@ -82,13 +82,11 @@ def _retrieve(reg_path: Path, **kwargs):
         "k": 8,
         "kinds": None,
         "corpus": None,
-        "reg_path": reg_path,
         "context_lines": 5,
         "max_context": 20,
     }
     opts.update(kwargs)
     with (
-        patch("kg_rag.adapters.make_adapter", _FakeAdapter),
         patch("kg_rag.orchestrator.make_adapter", _FakeAdapter),
         KGRAG(registry_path=reg_path) as kg,
     ):
@@ -116,9 +114,10 @@ class TestRetrieveSnippets:
         assert {s.kg_kind for s in snippets} == {KGKind.CODE}
 
 
-def test_corpus_kgs_queried_counts_members_before_kind_filter(reg_path):
-    _, kgs_queried = _retrieve(reg_path, corpus="mixed", kinds=[KGKind.CODE])
-    assert kgs_queried == 3
+@pytest.mark.parametrize("corpus", [None, "mixed"])
+def test_kgs_queried_counts_only_the_kinds_asked_for(reg_path, corpus):
+    _, kgs_queried = _retrieve(reg_path, corpus=corpus, kinds=[KGKind.CODE])
+    assert kgs_queried == 1
 
 
 def test_unknown_corpus_raises(reg_path):
