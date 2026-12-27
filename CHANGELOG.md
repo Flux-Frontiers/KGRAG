@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Requires genealogy-kg 0.11.0**, in the `genealogy` and `all` extras.
+  Earlier versions could show text that names a living person by less than
+  their full name. Rebuild family stores made by genealogy-kg 0.10.0 or
+  earlier.
+
 ## [0.29.0] - 2026-12-26
 
 ### Added
