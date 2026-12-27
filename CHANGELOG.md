@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.29.0] - 2026-12-26
+
 ### Added
 
 - The `kgrag` plugin also installs in Codex, from the same `flux-frontiers`
@@ -17,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Requires `kgmodule-utils>=0.40.0`, for the generated Codex files.
+- The lock carries agent-kg 0.19.0, diary-kg 0.108.0 and pycode-kg 0.34.0.
+  It still holds transformers at 5.24.1: mflux 0.25.0 needs huggingface-hub
+  below 2.0.
 
 ## [0.28.0] - 2026-12-22
 

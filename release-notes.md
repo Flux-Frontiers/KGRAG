@@ -1,39 +1,45 @@
-# Release Notes - v0.28.0
+# Release Notes - v0.29.0
 
-> Released: 2026-12-22
+> Released: 2026-12-26
 
-kg-rag 0.28.0 gives KGRAG its own Claude Code plugin. One install puts
-federated search over every registered knowledge graph into any project, with
-the skills that explain how to use it.
+The `kgrag` plugin now installs in Codex as well as Claude Code, from the same
+marketplace. The commands, tools and registry format are unchanged.
 
 ## What changed
 
-**The `kgrag` plugin.** The `flux-frontiers` marketplace now lists KGRAG
-beside the eleven module plugins. Install it with
-`/plugin install kgrag@flux-frontiers`. It serves your registry rather than
-the project that is open, so the same graphs answer everywhere, and it brings
-the `kgrag`, `kgrag-usage` and `new-kg-module` skills. A test keeps the
-committed plugin files equal to what the server generates.
+**Codex plugin.** The plugin brings the same 25 MCP tools and three skills to
+Codex, and runs the globally installed `kgrag`:
 
-**Installing as a tool.** The quick start now begins with
-`uv tool install 'kg-rag[all]'`, because the plugin runs the global `kgrag`
-command. `pip install kg-rag` remains the route for library use.
+```
+uv tool install 'kg-rag[all]'
+codex plugin marketplace add Flux-Frontiers/KGRAG
+codex plugin add kgrag@flux-frontiers
+```
 
-**Current releases in the lock.** The development lock moves to
-kgmodule-utils 0.39.1, doc-kg 0.32.1, diary-kg 0.107.0, connectome-kg 0.13.0
-and vault-kg 0.8.0, along with current third-party packages. transformers
-stays at 5.24.1 there, because mflux, used by the `imagine-local` extra, does
-not yet accept the huggingface-hub that newer transformers releases need.
+Codex passes an MCP server only the environment variables its plugin names.
+This one names the registry, model, embedding and image settings; `docs/MCP.md`
+lists them. It names no API key, so under Codex `kg_imagine` cannot use an
+image service that needs one.
 
-**Repository configuration.** The repository's own `.mcp.json` no longer
-starts any servers; the plugins do that now.
+**The marketplace serves both clients.** `agentkg`, `diarykg`, `kgrag` and
+`pycodekg` carry the Codex files today. The other modules follow at their next
+releases.
+
+**Newer SDK.** KGRAG requires `kgmodule-utils` 0.40.0 or later, which
+generates the Codex files. The development lock also moves to agent-kg 0.19.0,
+diary-kg 0.108.0 and pycode-kg 0.34.0. transformers stays at 5.24.1 there,
+because mflux, used by the `imagine-local` extra, does not yet accept the
+huggingface-hub that newer transformers releases need.
 
 ## Upgrading
 
-No rebuild is needed and no minimum version changed. To use the plugin,
-install or upgrade the global tool first. If a project's `.mcp.json` already
-has a `kgrag` entry, remove it once the plugin is installed, or the server
-starts twice.
+```
+uv tool upgrade kg-rag
+```
+
+No rebuild is needed. If a project's `.codex/config.toml` has an
+`[mcp_servers.kgrag]` entry, remove it when you install the plugin: it takes
+precedence over the plugin's server.
 
 ---
 
