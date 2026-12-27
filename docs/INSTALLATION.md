@@ -87,8 +87,8 @@ pip install 'kg-rag[all]'          # include all adaptor extras
 
 The package is `kg-rag`; the command it installs is `kgrag`. Each KG kind has
 its own extra (`diary`, `filetree`, `connectome`, `vault`, `genealogy`,
-`agent`, `swift`, `typescript`), listed in the README's install section;
-`all` includes every one of them.
+`meta`, `agent`, `swift`, `typescript`), listed in the README's install
+section; `all` includes every one of them.
 
 ### uv (project dependency)
 

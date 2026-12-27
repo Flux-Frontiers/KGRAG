@@ -1,6 +1,6 @@
 [![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![License: Elastic-2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://www.elastic.co/licensing/elastic-license)
-[![Version](https://img.shields.io/badge/version-0.29.0-blue.svg)](https://github.com/Flux-Frontiers/KGRAG/releases)
+[![Version](https://img.shields.io/badge/version-0.30.0-blue.svg)](https://github.com/Flux-Frontiers/KGRAG/releases)
 [![CI](https://github.com/Flux-Frontiers/KGRAG/actions/workflows/ci.yml/badge.svg)](https://github.com/Flux-Frontiers/KGRAG/actions/workflows/ci.yml)
 [![Poetry](https://img.shields.io/endpoint?url=https://python-poetry.org/badge/v0.json)](https://python-poetry.org/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20018524-blue.svg)](https://doi.org/10.5281/zenodo.20018524)
@@ -36,6 +36,17 @@ RAG embeds text chunks and retrieves by approximate similarity: no structure, no
 ---
 
 ## What's new
+
+**0.30.0 (2026-12-27)**
+
+- **A command whose every KG failed exits 1,** and `--json` prints valid JSON
+  in each case. If one KG answers, the others are named on stderr.
+- **`synthesize --corpus` and `imagine --corpus` go on past a failing KG.**
+- **Tables keep bracketed text,** such as `list[str]`.
+- **New extra `meta`** for metabolic pathway KGs, in `all`. `kgrag pack` now
+  returns their text; it used to return nothing.
+- **Minimum versions:** genealogy-kg 0.11.0. Rebuild family stores made by
+  0.10.0 or earlier.
 
 **0.29.0 (2026-12-26)**
 
@@ -170,7 +181,7 @@ Earlier releases: [CHANGELOG.md](https://github.com/Flux-Frontiers/KGRAG/blob/ma
 |------|---------|-------------|
 | `code` | PyCodeKG | Python codebase -- AST-extracted modules, classes, functions, call graphs |
 | `doc` | DocKG | Document corpus -- Markdown/RST/text indexed by topic, section, and entity |
-| `meta` | MetaboKG | Metabolic pathways -- biochemical reaction networks (KEGG, BioCyc) *(metabo-kg is not on PyPI; install it from its repository alongside kg-rag)* |
+| `meta` | MetaboKG | Metabolic pathways -- biochemical reaction networks (KEGG, BioCyc) *(metabo-kg; `kg-rag[meta]`)* |
 | `diary` | DiaryKG | Personal diary entries -- timestamped chunk graphs with temporal edges *(diary-kg; `kg-rag[diary]`)* |
 | `agent` | AgentKG | Conversational memory -- Turn/Topic/Task/Summary graph (live session) *(agent-kg; `kg-rag[agent]`)* |
 | `filetree` | FTreeKG | File system tree -- directory/file/module/dependency structure *(ftree-kg; `kg-rag[filetree]`)* |
@@ -261,6 +272,7 @@ pip install 'kg-rag[filetree]'
 pip install 'kg-rag[connectome]'
 pip install 'kg-rag[vault]'
 pip install 'kg-rag[genealogy]'
+pip install 'kg-rag[meta]'
 pip install 'kg-rag[agent]'
 pip install 'kg-rag[swift]'
 pip install 'kg-rag[typescript]'
@@ -506,13 +518,13 @@ If you use KGRAG in your research or project, please cite it:
 
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20018524-blue.svg)](https://doi.org/10.5281/zenodo.20018524)
 
-> Suchanek, E. G. (2026). *KGRAG: Knowledge Compiler and Federated Retrieval Layer* (Version 0.29.0) [Software]. Flux-Frontiers. https://doi.org/10.5281/zenodo.20018524
+> Suchanek, E. G. (2026). *KGRAG: Knowledge Compiler and Federated Retrieval Layer* (Version 0.30.0) [Software]. Flux-Frontiers. https://doi.org/10.5281/zenodo.20018524
 
 ```bibtex
 @software{suchanek_kgrag,
   author    = {Suchanek, Eric G.},
   title     = {{KGRAG}: Knowledge Compiler and Federated Retrieval Layer},
-  version   = {0.29.0},
+  version   = {0.30.0},
   year      = {2026},
   publisher = {Flux-Frontiers},
   url       = {https://github.com/Flux-Frontiers/KGRAG},

@@ -27,6 +27,7 @@ any of them is cheap: no model load, no graph build.
 from __future__ import annotations
 
 import dataclasses
+import sqlite3
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -577,17 +578,16 @@ class TestMetaKGAdapterIsAvailable:
             assert adapter.is_available() is True
 
 
-class TestMetaKGAdapterPackGraceful:
-    def test_pack_returns_empty_on_exception(self, tmp_path):
-        entry = _entry(tmp_path, KGKind.META, with_sqlite=True)
-        mock_kg = MagicMock()
-        mock_kg.pack.side_effect = RuntimeError("internal error")
-
-        adapter = MetaKGAdapter(entry)
-        adapter._kg = mock_kg
-
-        snippets = adapter.pack("query")
-        assert snippets == []
+@pytest.mark.parametrize("method", ["query", "pack"])
+def test_metakg_adapter_lets_an_error_through(tmp_path, method):
+    """The orchestrator names the KG and its error; an empty list would hide both."""
+    pytest.importorskip("metabokg")
+    entry = _entry(tmp_path, KGKind.META, with_sqlite=True)
+    entry.sqlite_path.write_text("not a database")
+    entry.vectors_path = tmp_path / "vectors.sqlite"
+    entry.vectors_path.write_text("not a database either")
+    with pytest.raises(sqlite3.DatabaseError):
+        getattr(MetaKGAdapter(entry), method)("glucose")
 
 
 # ---------------------------------------------------------------------------

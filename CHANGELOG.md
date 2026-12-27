@@ -7,15 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-27
+
 ### Added
 
 - The `flux-frontiers` marketplace lists two more plugins, `metabokg` and
   `gutenkg`, each from `plugin/` of its own repo. Their global tools are now on
   PyPI: `uv tool install "metabo-kg[simulate]"` and
   `uv tool install "gutenberg-kg[mcp]"`.
+- **Extra `meta`,** in `all`, installs metabo-kg 0.18.1 or later, now that it is
+  on PyPI.
 
 ### Fixed
 
+- **Metabolic KGs answer `pack`, and name their errors.** `pack` read a field
+  metabo-kg does not have and always came back empty. It now returns each hit
+  with its reactions, substrates, products and enzymes. `query` and `pack` hid
+  every error behind an empty result. A KG registered without `--vectors` is
+  read from beside its database, not from the current directory, and one
+  registered without `--sqlite` says so.
 - **A command whose every KG failed exits 1.** `query`, `pack`, `timeline`,
   `synthesize` and the `corpus` and `corpus person` forms of `query` and
   `pack` exited 0, so a script took missing results for an answer. If one KG

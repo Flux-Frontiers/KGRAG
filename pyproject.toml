@@ -24,6 +24,7 @@
 #   filetree filetree KGs (ftree-kg)
 #   connectome connectome KGs (connectome-kg)
 #   vault    Obsidian-style Markdown vaults (vault-kg)
+#   meta     metabolic pathway KGs (metabo-kg)
 #   ingest   multi-format document ingestion, `kgrag ingest` (kgmodule-utils[ingest])
 #   viz      2-D visualization (streamlit, pyvis, plotly)
 #   viz2d    Qt surface for `kgrag viz2d` (PyQt5)
@@ -49,12 +50,6 @@
 #   pip install -e ".[kg]"                    core + the common KG backends
 #   pip install -e ".[kg,diary,filetree]"     core + every PyPI KG backend
 #   pip install -e ".[all]"                   every extra
-#
-# Git-only adapter backends (gutenberg-kg, metabo-kg) are not on PyPI and so
-# cannot be declared here. Install them separately when you register a KG of
-# that kind:
-#   uv add git+https://github.com/Flux-Frontiers/gutenberg_kg.git
-#   uv add git+https://github.com/Flux-Frontiers/metabo_kg.git
 #
 # Dev tooling lives in the optional Poetry `dev` group, NOT an extra, so it
 # stays out of published wheel metadata -- there is no `.[dev]` to pip-install.
@@ -94,7 +89,7 @@ packages = [{ include = "kg_rag", from = "src" }]
 # ---------------------------------------------------------------------------
 [project]
 name = "kg-rag"
-version = "0.29.0"
+version = "0.30.0"
 description = "Orchestration layer for the KGRAG(tm) components."
 readme = "README.md"
 license = "Elastic-2.0"
@@ -154,8 +149,7 @@ dependencies = [
 #   pycode-kg   kind=code
 #   doc-kg      kind=doc AND kind=gutenberg -- the gutenberg adapter queries
 #               through DocKG, so a 241-book corpus needs doc-kg and nothing
-#               else. (kg_rag does not import gutenberg-kg, which is not on
-#               PyPI anyway.)
+#               else. (kg_rag does not import gutenberg-kg.)
 #   memory-kg   kind=memory
 # diary-kg and ftree-kg moved to their own extras below rather than staying
 # here: they back kinds most registries never hold, and diary-kg pulls spacy
@@ -203,8 +197,10 @@ vault = [
     "vault-kg>=0.6.1",
 ]
 # One extra per backed kind, so a KG of that kind can answer once registered.
-# metabo has none: metabo-kg is not on PyPI, and a published wheel cannot
-# declare a git dependency.
+meta = [
+    # 0.18.1: the first release on PyPI, and the one the adapter is tested on.
+    "metabo-kg>=0.18.1",
+]
 genealogy = [
     "genealogy-kg>=0.11.0",
 ]
@@ -298,6 +294,7 @@ all = [
     "ftree-kg>=0.21.0",
     "genealogy-kg>=0.11.0",
     "memory-kg>=0.14.0",
+    "metabo-kg>=0.18.1",
     "pycode-kg>=0.31.0",
     "swift-kg>=0.6.0",
     "tscode-kg>=0.9.0",
@@ -438,12 +435,7 @@ agent-kg = ">=0.17.0"
 genealogy-kg = ">=0.11.0"
 swift-kg = ">=0.6.0"
 tscode-kg = ">=0.9.0"
-# metabo-kg is not on PyPI. A git dependency is fine in this group: dev
-# dependencies never reach the wheel's metadata. Pinned to a tag so the lock
-# is reproducible; move it when Metabo_kg releases. Relock with
-# POETRY_SYSTEM_GIT_CLIENT=true: Poetry 2.4's built-in git client (dulwich)
-# fails on this repo's annotated tags ("Expected Commit object ... got Tag").
-metabo-kg = { git = "https://github.com/Flux-Frontiers/Metabo_kg.git", tag = "v0.18.1" }
+metabo-kg = ">=0.18.1"
 
 # ---------------------------------------------------------------------------
 # Tool configuration
