@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PyPI: `uv tool install "metabo-kg[simulate]"` and
   `uv tool install "gutenberg-kg[mcp]"`.
 
+### Removed
+
+- `local/`, the Docker Compose and chat setup for the retired
+  `egsuchanek/kgrag-worker` image.
+
 ### Security
 
 - **Requires genealogy-kg 0.11.0**, in the `genealogy` and `all` extras.
