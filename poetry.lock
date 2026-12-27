@@ -1648,26 +1648,26 @@ dev = ["coverage", "mypy", "pytest", "ruff"]
 
 [[package]]
 name = "genealogy-kg"
-version = "0.10.0"
+version = "0.11.0"
 description = "KGModule for genealogical knowledge graphs built from GEDCOM files"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "genealogy_kg-0.10.0-py3-none-any.whl", hash = "sha256:559311e1bcdd3156dacdbf446d88ed434b73e5d87592e6cfcdb67c64d8bfd5ac"},
-    {file = "genealogy_kg-0.10.0.tar.gz", hash = "sha256:0abe920d5a67cebd6a9d78bf4c6e2880680ea7bf031bd36efc59a7dcf88a5b5f"},
+    {file = "genealogy_kg-0.11.0-py3-none-any.whl", hash = "sha256:5fa17a8e69f82f9b27a646f341afcd8a6f60b34697c84e24443408e4f74907da"},
+    {file = "genealogy_kg-0.11.0.tar.gz", hash = "sha256:6f3654bbb0d5f58eec906b83ab82c01152927b89a8e20a98fa107b90e4bb077c"},
 ]
 markers = {main = "extra == \"genealogy\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
 ged4py = ">=0.5.2"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 
 [package.extras]
 adapter = ["kg-rag (>=0.17.0)"]
-viz = ["kgmodule-utils[viz] (>=0.37.0)", "plotly (>=5.14.0)", "streamlit (>=1.35.0)"]
-viz3d = ["PyQt5 (>=5.15.0)", "kgmodule-utils[viz3d-qt,viz3d-render] (>=0.37.0)", "markdown (>=3.6)", "param (>=2.0.0)", "pyvistaqt (>=0.11.0)", "quiltwright (>=0.17.0)"]
+viz = ["kgmodule-utils[viz] (>=0.40.0)", "plotly (>=5.14.0)", "streamlit (>=1.35.0)"]
+viz3d = ["PyQt5 (>=5.15.0)", "kgmodule-utils[viz3d-qt,viz3d-render] (>=0.40.0)", "markdown (>=3.6)", "param (>=2.0.0)", "pyvistaqt (>=0.11.0)", "quiltwright (>=0.17.0)"]
 
 [[package]]
 name = "h11"
@@ -8076,4 +8076,4 @@ viz3d = ["PyQt5", "markdown", "param", "pyvista", "pyvistaqt", "trame-vtk"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "53d231bf3eb0e03740ecfb619ea5986229b5a5f0fe49a0197a562c8da539ce6c"
+content-hash = "f57e8b27dec8b735543ddabae472ba2feb6b98525bf9e85311d78f670a25a429"
