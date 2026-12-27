@@ -106,6 +106,24 @@
       }
     },
     {
+      "name": "metabokg",
+      "description": "MetaboKG: metabolic pathways, reactions and genome-scale models as a knowledge graph, with flux and kinetic simulation, served over MCP, with its skills. Serves only a project that has a MetaboKG store.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/metabo_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
+      "name": "gutenkg",
+      "description": "GutenbergKG: a corpus of public-domain books and diaries as a knowledge graph, with illustration tools, served over MCP, with its skill. Serves only a project that has the built corpus.",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Flux-Frontiers/gutenberg_kg.git",
+        "path": "plugin"
+      }
+    },
+    {
       "name": "kgrag",
       "description": "KGRAG: federated search across every registered knowledge graph, served over MCP, with its skills. Serves the registry from any project.",
       "source": "./plugin"

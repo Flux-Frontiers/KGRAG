@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The `flux-frontiers` marketplace lists two more plugins, `metabokg` and
+  `gutenkg`, each from `plugin/` of its own repo. Their global tools are now on
+  PyPI: `uv tool install "metabo-kg[simulate]"` and
+  `uv tool install "gutenberg-kg[mcp]"`.
+
 ### Security
 
 - **Requires genealogy-kg 0.11.0**, in the `genealogy` and `all` extras.
