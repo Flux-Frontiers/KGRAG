@@ -16,10 +16,11 @@ from pathlib import Path
 import click
 from rich import box
 from rich.console import Console
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 
-from kg_rag.cli.failures import report_failed
+from kg_rag.cli.failures import fail_if_none_answered, report_failed
 from kg_rag.cli.group import cli
 from kg_rag.cli.options import k_option, registry_option
 from kg_rag.corpus_registry import CorpusRegistry
@@ -348,14 +349,16 @@ def corpus_query(corpus_name, query_text, k, as_json, registry):
             ],
         }
         console.print_json(_json.dumps(out))
+        fail_if_none_answered(result)
         return
 
+    fail_if_none_answered(result)
     if not result.hits:
         console.print("[yellow]No results found.[/yellow]")
         return
 
     table = Table(
-        title=f"Corpus query: {query_text!r} in '{corpus_name}'",
+        title=f"Corpus query: {escape(repr(query_text))} in '{escape(corpus_name)}'",
         box=box.SIMPLE,
     )
     table.add_column("KG", style="cyan")
@@ -366,11 +369,11 @@ def corpus_query(corpus_name, query_text, k, as_json, registry):
 
     for h in result.hits:
         table.add_row(
-            h.kg_name,
+            escape(h.kg_name),
             h.kg_kind.value,
-            h.name,
+            escape(h.name),
             f"{h.score:.3f}",
-            (h.summary[:80] + "…") if len(h.summary) > 80 else h.summary,
+            escape((h.summary[:80] + "…") if len(h.summary) > 80 else h.summary),
         )
 
     console.print(table)
@@ -420,6 +423,10 @@ def corpus_pack(corpus_name, query_text, k, out_path, semantic_floor, registry):
         except KeyError as e:
             console.print(f"[red]{e}[/red]")
             raise SystemExit(1) from None
+
+    if result.kgs_queried == 0:
+        report_failed(result.failed)
+        fail_if_none_answered(result)
 
     rendered = result.render()
 
@@ -804,14 +811,16 @@ def person_query(person_name, query_text, k, as_json, registry):
             ],
         }
         console.print_json(_json.dumps(out))
+        fail_if_none_answered(result)
         return
 
+    fail_if_none_answered(result)
     if not result.hits:
         console.print("[yellow]No results found.[/yellow]")
         return
 
     table = Table(
-        title=f"Person query: {query_text!r} for '{person_name}'",
+        title=f"Person query: {escape(repr(query_text))} for '{escape(person_name)}'",
         box=box.SIMPLE,
     )
     table.add_column("KG", style="cyan")
@@ -822,11 +831,11 @@ def person_query(person_name, query_text, k, as_json, registry):
 
     for h in result.hits:
         table.add_row(
-            h.kg_name,
+            escape(h.kg_name),
             h.kg_kind.value,
-            h.name,
+            escape(h.name),
             f"{h.score:.3f}",
-            (h.summary[:80] + "…") if len(h.summary) > 80 else h.summary,
+            escape((h.summary[:80] + "…") if len(h.summary) > 80 else h.summary),
         )
 
     console.print(table)
@@ -876,6 +885,10 @@ def person_pack(person_name, query_text, k, out_path, semantic_floor, registry):
         except KeyError as e:
             console.print(f"[red]{e}[/red]")
             raise SystemExit(1) from None
+
+    if result.kgs_queried == 0:
+        report_failed(result.failed)
+        fail_if_none_answered(result)
 
     rendered = result.render()
 

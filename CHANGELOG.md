@@ -14,6 +14,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PyPI: `uv tool install "metabo-kg[simulate]"` and
   `uv tool install "gutenberg-kg[mcp]"`.
 
+### Fixed
+
+- **A command whose every KG failed exits 1.** `query`, `pack`, `timeline`,
+  `synthesize` and the `corpus` and `corpus person` forms of `query` and
+  `pack` exited 0, so a script took missing results for an answer. If one KG
+  answers, the exit status is still 0 and the others are named on stderr. A
+  pack given `--out` no longer overwrites the file when every KG failed.
+- **`query --json` and `timeline --json` always print JSON.** With every KG
+  failed they printed nothing, and with an empty registry a plain message.
+- **`synthesize --corpus` and `imagine --corpus` go on past a failing KG** and
+  name it, as they already did without `--corpus`. The KG count they print now
+  leaves out KGs that failed, are unavailable or are not of the `--kind`.
+- **Tables keep bracketed text.** `query`, `timeline`, `corpus query` and
+  `corpus person query` showed `list[str]` as `list`, and stopped with an
+  error on text such as `[/b]`. Answers streamed by `synthesize` had the same
+  fault.
+
 ### Removed
 
 - `local/`, the Docker Compose and chat setup for the retired
