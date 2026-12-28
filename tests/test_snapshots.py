@@ -345,15 +345,17 @@ class TestSnapshotManagerSave:
         with pytest.raises(ValueError, match="0 nodes"):
             mgr.save_snapshot(s)
 
-    def test_save_dedup_refresh_same_metrics(self, mgr):
-        """Saving the same metrics under a new hash refreshes the entry in-place."""
+    def test_save_dedup_same_metrics(self, mgr):
+        """Saving the same metrics under a new hash adds no entry.
+
+        Which of the two keys stays is kgmodule-utils' rule and is tested there.
+        """
         s1 = _snap(mgr, nodes=100, edges=200, tree_hash="h1", version="1.0")
         mgr.save_snapshot(s1)
         s2 = _snap(mgr, nodes=100, edges=200, tree_hash="h2", version="1.0")
         mgr.save_snapshot(s2)
         manifest = mgr.load_manifest()
         assert len(manifest.snapshots) == 1, "dedup must keep only one entry"
-        assert manifest.snapshots[0]["key"] == "h2"
 
     def test_save_force_skips_dedup(self, mgr):
         """force=True always creates a new manifest entry."""
