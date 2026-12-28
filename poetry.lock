@@ -2,14 +2,14 @@
 
 [[package]]
 name = "agent-kg"
-version = "0.19.0"
+version = "0.20.0"
 description = "Conversational memory as a knowledge graph"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "agent_kg-0.19.0-py3-none-any.whl", hash = "sha256:a87fea5421eff0c13129a1dd757190b29fc3b997d793eb19249f289623ff7fad"},
-    {file = "agent_kg-0.19.0.tar.gz", hash = "sha256:2c2a0b3bba1d8f03bc67e2d5c380be007edcb8cdadacf1888a05cf275ba81829"},
+    {file = "agent_kg-0.20.0-py3-none-any.whl", hash = "sha256:36ef08cb7fa16918e43e66f18d4d1a124bb2f6907735f51e615e42708689d74c"},
+    {file = "agent_kg-0.20.0.tar.gz", hash = "sha256:991af4e651082d06745e3b1bbaa3408391999a11ff957ee740cb1ba906a141df"},
 ]
 markers = {main = "extra == \"agent\" or extra == \"all\""}
 
@@ -1338,20 +1338,20 @@ word-list = ["pyahocorasick"]
 
 [[package]]
 name = "diary-kg"
-version = "0.108.0"
+version = "0.109.0"
 description = "A knowledge graph builder and semantic search engine for diaries and journals"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "diary_kg-0.108.0-py3-none-any.whl", hash = "sha256:53047f6749f585ae0afb1742f7c03c06a017e6cad2420899acdd703bba3c437f"},
-    {file = "diary_kg-0.108.0.tar.gz", hash = "sha256:5f8b00b3f74fdb0d9eb2d51fb594184d5a7c19099491c8bc6aebe7da539e7fe5"},
+    {file = "diary_kg-0.109.0-py3-none-any.whl", hash = "sha256:2463cdb1071e171e06e6da5a7acb7c267a9932f54d0b86d89eab3536cfae6a42"},
+    {file = "diary_kg-0.109.0.tar.gz", hash = "sha256:9fff639dd44b816e4f947e964f0c8bdca2aece5b68a6eea8adf441bd5cd34f55"},
 ]
 markers = {main = "extra == \"diary\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-doc-kg = ">=0.31.1"
+doc-kg = ">=0.34.0"
 kgmodule-utils = {version = ">=0.40.0", extras = ["mcp"]}
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
@@ -1377,20 +1377,20 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.32.1"
+version = "0.34.0"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "doc_kg-0.32.1-py3-none-any.whl", hash = "sha256:0bba720c9a0dbdf9ff9c58c54a3acb9cd39359f14cdc35ba24d2892614acceac"},
-    {file = "doc_kg-0.32.1.tar.gz", hash = "sha256:f1709708d4b72507ab07d3c78181a57776fd37e22fc702982ed464c1803908d9"},
+    {file = "doc_kg-0.34.0-py3-none-any.whl", hash = "sha256:9f8b74ce0bf3911d78fbf97127b349aecf5e65a29889c9a895860c2eb3184976"},
+    {file = "doc_kg-0.34.0.tar.gz", hash = "sha256:33c3d1b693af6da9d87bcc915b92763c81e738bc21a85859968afa136be8e6ae"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp", "pdf", "semantic"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "pdf", "semantic"]}
 pyyaml = ">=6.0.0"
 rich = ">=14.3.3,<15"
 tqdm = ">=4.60"
@@ -2269,14 +2269,14 @@ referencing = ">=0.31.0"
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.40.0"
+version = "0.41.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.40.0-py3-none-any.whl", hash = "sha256:e4bcd06e787c25c4cbdeeaa498eb0655b5bb89d6dad385f839819a5cecf8277a"},
-    {file = "kgmodule_utils-0.40.0.tar.gz", hash = "sha256:67e19182d414da8002e37fa8c267d7f7950234102927e88e6dec3a51e90860a3"},
+    {file = "kgmodule_utils-0.41.0-py3-none-any.whl", hash = "sha256:6ffff3781feb2b836adc385556d8fcd56e25305eb60f03ac27be29a1d49bdb53"},
+    {file = "kgmodule_utils-0.41.0.tar.gz", hash = "sha256:3540b592035e7aac3f01f4d6c21ae88433e0b0846bbfe32911404c24ad441941"},
 ]
 
 [package.dependencies]
@@ -7536,27 +7536,27 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 
 [[package]]
 name = "vault-kg"
-version = "0.8.0"
+version = "0.9.0"
 description = "Obsidian-style Markdown vaults as KGModule knowledge graphs: wikilinks, typed links, tags and headings, no LLM extraction"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "vault_kg-0.8.0-py3-none-any.whl", hash = "sha256:8c72dd4249080fe715b694acce38cb83301b97aea395d370ccfde3a3f287d742"},
-    {file = "vault_kg-0.8.0.tar.gz", hash = "sha256:38d9a5a18505529db7794eab7f89d30a42178dd76f72ed8d7d402272221c5ea1"},
+    {file = "vault_kg-0.9.0-py3-none-any.whl", hash = "sha256:aa530ac12e85e192bd9e61d15a49e66c2c8fad8b4f3336642e0b20ec63293518"},
+    {file = "vault_kg-0.9.0.tar.gz", hash = "sha256:61dc5896b670402243a2aa50e32b41788fd231aff527e4ede9cad855dcab307f"},
 ]
 markers = {main = "extra == \"vault\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.39.0", extras = ["mcp"]}
+kgmodule-utils = {version = ">=0.40.0", extras = ["mcp"]}
 pyyaml = ">=6.0"
 
 [package.extras]
-ingest = ["kgmodule-utils[ingest] (>=0.39.0)"]
-semantic = ["kgmodule-utils[semantic] (>=0.39.0)"]
-viz = ["kgmodule-utils[viz] (>=0.39.0)"]
-viz3d = ["kgmodule-utils[viz3d-qt,viz3d-render] (>=0.39.0)", "pyvistaqt (>=0.11.0)", "quiltwright (>=0.17.0)"]
+ingest = ["kgmodule-utils[ingest] (>=0.40.0)"]
+semantic = ["kgmodule-utils[semantic] (>=0.40.0)"]
+viz = ["kgmodule-utils[viz] (>=0.40.0)"]
+viz3d = ["kgmodule-utils[viz3d-qt,viz3d-render] (>=0.40.0)", "pyvistaqt (>=0.11.0)", "quiltwright (>=0.17.0)"]
 
 [[package]]
 name = "virtualenv"
