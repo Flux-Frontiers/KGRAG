@@ -10,7 +10,7 @@
 - **SQLite-backed persistent registry** at `~/.kgrag/registry.sqlite` (or `KGRAG_REGISTRY` env var)
 - Register, list, inspect, and remove KG instances from any repository
 - Per-entry metadata: name, kind, paths, version, tags, build timestamps
-- `is_built` status check — detects whether SQLite/LanceDB databases actually exist
+- `is_built` status check — tells a built index from a missing or an empty one
 - Auto-scan directories to discover unregistered KG databases (`kgrag scan`)
 
 ### Federated Query Engine

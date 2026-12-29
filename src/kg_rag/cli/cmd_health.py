@@ -63,6 +63,7 @@ _BUILD_CMD_TPL: dict[str, str] = {
     "memory": "memorykg-build --repo {repo}",
     "diary": "diarykg build --repo {repo}",
     "meta": "# metabokg build  (check metabokg CLI for exact command)",
+    "typescript": "tscodekg build --repo {repo}",
     "verse": "versekg build --repo {repo}",
     "disulfide": "disulfidekg build --repo {repo}",
     "pdbfile": "pdbfilekg build --repo {repo}",

@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from click.testing import CliRunner
+from conftest import make_graph
 
 from kg_rag.cli.cmd_health import _build_cmd
 from kg_rag.cli.main import cli
@@ -39,13 +40,12 @@ def _reg_db(tmp_path: Path) -> Path:
 
 
 def _make_built_entry(tmp_path: Path, name: str, kind: KGKind = KGKind.CODE) -> KGEntry:
-    """Create a KGEntry whose SQLite file actually exists on disk."""
+    """Create a KGEntry whose graph holds a node."""
     repo = tmp_path / name
     repo.mkdir(exist_ok=True)
     marker = repo / f".{kind.value}kg"
     marker.mkdir(exist_ok=True)
-    sqlite = marker / "graph.sqlite"
-    sqlite.touch()
+    sqlite = make_graph(marker / "graph.sqlite")
     return KGEntry(
         name=name,
         kind=kind,
@@ -243,8 +243,7 @@ class TestHealthStalePaths:
         repo = tmp_path / "corpus"
         db_dir = repo / ".dockg"
         db_dir.mkdir(parents=True)
-        sqlite = db_dir / "graph.sqlite"
-        sqlite.touch()
+        sqlite = make_graph(db_dir / "graph.sqlite")
         if lancedb:
             (db_dir / "lancedb").mkdir()
         if vectors:
@@ -522,3 +521,8 @@ class TestHealthFixSubprocess:
 def test_code_build_cmd_uses_pycodekg_binary(tmp_path):
     """pycode-kg ships `pycodekg`; there has been no `codekg` binary since 0.14."""
     assert _build_cmd("code", tmp_path).startswith("pycodekg build")
+
+
+def test_typescript_build_cmd_uses_tscodekg_binary(tmp_path):
+    """The kind is ``typescript``, but the console script is ``tscodekg``."""
+    assert _build_cmd("typescript", tmp_path) == f"tscodekg build --repo {tmp_path}"

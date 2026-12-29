@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from click.testing import CliRunner
+from conftest import make_graph
 
 from kg_rag.adapters import unservable_reason
 from kg_rag.cli.main import cli
@@ -21,7 +22,7 @@ from kg_rag.registry import KGRegistry
 
 
 def _entry(tmp_path: Path, kind: KGKind, *, built: bool) -> KGEntry:
-    """Build a registry entry, with an empty graph file when *built*.
+    """Build a registry entry, with a one-node graph when *built*.
 
     :param tmp_path: Pytest temporary directory.
     :param kind: KG kind for the entry.
@@ -32,8 +33,7 @@ def _entry(tmp_path: Path, kind: KGKind, *, built: bool) -> KGEntry:
     repo.mkdir(exist_ok=True)
     sqlite = None
     if built:
-        sqlite = repo / "graph.sqlite"
-        sqlite.touch()
+        sqlite = make_graph(repo / "graph.sqlite")
     return KGEntry(
         name=f"my-{kind.value}",
         kind=kind,

@@ -128,7 +128,7 @@ dependencies = [
     # [semantic] brings sentence-transformers, torch and transformers: the
     # embedder kgrag shares across KGs is kg_utils.embedder's.
     # 0.40.0: --write-plugin also writes the Codex manifest and MCP config.
-    "kgmodule-utils[mcp,semantic]>=0.40.0",
+    "kgmodule-utils[mcp,semantic]>=0.41.0",
     "numpy>=1.24.0",
     "rich>=14.3.3,<15",
     # Capped below 6 here: the SDK's [semantic] does not cap it, and a fresh

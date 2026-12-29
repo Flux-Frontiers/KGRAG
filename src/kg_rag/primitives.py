@@ -13,6 +13,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from kg_utils.store import graph_is_built
 from kg_utils.temporal import read_span
 
 
@@ -104,9 +105,14 @@ class KGEntry:
 
     @property
     def is_built(self) -> bool:
-        """True if at least one database exists and is populated."""
+        """True if the graph holds a node, or there is a vector store and no graph.
+
+        An empty graph is not a build: an interrupted one leaves the file behind.
+        """
         if self.sqlite_path and self.sqlite_path.exists():
-            return True
+            # metabo_kg keeps its nodes in meta_nodes, which graph_is_built
+            # does not read, so its file only has to exist.
+            return self.kind is KGKind.META or graph_is_built(self.sqlite_path)
         if self.vectors_path and self.vectors_path.exists():
             return True
         return False

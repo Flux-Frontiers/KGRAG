@@ -12,6 +12,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The lock carries the current fleet releases: kgmodule-utils 0.41.0, agent-kg
   0.20.0, diary-kg 0.109.0, doc-kg 0.34.0 and vault-kg 0.9.0.
 
+### Fixed
+
+- A KG whose graph is empty is no longer reported as built. `kgrag status`,
+  `health`, `list`, `info` and the visualizer show it as not built, `health`
+  says how to build it, `export` refuses it, and queries skip it. Before, any
+  file at the path counted. A metabolic KG still only needs its file.
+- `kgrag health` suggests `tscodekg build` for a TypeScript KG, not
+  `typescriptkg`, which does not exist.
+
 ## [0.30.0] - 2026-12-27
 
 ### Added

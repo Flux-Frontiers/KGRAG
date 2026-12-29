@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import click
 import pytest
+from conftest import make_graph
 
 from kg_rag.cli.retrieval import retrieve_snippets
 from kg_rag.corpus_registry import CorpusRegistry
@@ -59,8 +60,7 @@ def reg_path(tmp_path: Path) -> Path:
         for name, kind in kinds.items():
             repo = tmp_path / name
             (repo / ".venv").mkdir(parents=True)
-            sqlite = repo / "graph.sqlite"
-            sqlite.touch()
+            sqlite = make_graph(repo / "graph.sqlite")
             entry = reg.register(
                 KGEntry(
                     name=name,
