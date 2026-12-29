@@ -32,6 +32,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from conftest import make_graph
 
 from kg_rag.adapters import make_adapter
 from kg_rag.adapters._stub_adapter import StubKGAdapter
@@ -63,9 +64,7 @@ def _entry(tmp_path, kind: KGKind, *, with_sqlite: bool = False) -> KGEntry:
     venv.mkdir(exist_ok=True)
     sqlite_path = None
     if with_sqlite:
-        db = repo / "graph.sqlite"
-        db.touch()
-        sqlite_path = db
+        sqlite_path = make_graph(repo / "graph.sqlite")
     return KGEntry(
         name="test-kg",
         kind=kind,
@@ -1601,10 +1600,18 @@ class TestAgentKGAdapterIsAvailable:
         entry = _entry(tmp_path, KGKind.AGENT)  # no sqlite_path recorded
         default_dir = entry.repo_path / ".agentkg"
         default_dir.mkdir(parents=True)
-        (default_dir / "graph.sqlite").touch()
+        make_graph(default_dir / "graph.sqlite")
         with patch.dict("sys.modules", {"agent_kg": MagicMock()}):
             adapter = AgentKGAdapter(entry)
             assert adapter.is_available() is True
+
+    def test_unavailable_when_default_agentkg_db_is_empty(self, tmp_path):
+        entry = _entry(tmp_path, KGKind.AGENT)  # no sqlite_path recorded
+        default_dir = entry.repo_path / ".agentkg"
+        default_dir.mkdir(parents=True)
+        (default_dir / "graph.sqlite").touch()
+        with patch.dict("sys.modules", {"agent_kg": MagicMock()}):
+            assert AgentKGAdapter(entry).is_available() is False
 
 
 class TestAgentKGAdapterStats:

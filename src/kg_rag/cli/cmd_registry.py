@@ -374,7 +374,7 @@ def status(name_or_id, show_stats, kind_filter, as_json, registry):
                 detail = (
                     f"repo_path missing ({i['repo_path']})"
                     if i["reason"] == "missing"
-                    else "no databases found (run build first)"
+                    else "index missing or empty (run build first)"
                 )
                 console.print(f"  {tag} {i['name']}: {detail}")
         else:

@@ -61,6 +61,9 @@ kgrag info myproject-code
 - `kgrag status` shows "not built"
 - Visualizer shows "⚠️ Not built"
 
+The index is missing, or it exists and holds nothing. An interrupted build
+leaves an empty one.
+
 **Solutions:**
 
 1. **Rebuild the KG:**

@@ -24,12 +24,25 @@ from unittest.mock import MagicMock, patch
 import click
 import imagewright.discovery
 import pytest
+from kg_utils.specs import NodeSpec
+from kg_utils.store import GraphStore
 from PIL import Image
 
 import kg_rag.imagine
 from kg_rag.corpus_registry import CorpusRegistry
 from kg_rag.primitives import CorpusEntry, CrossSnippet, KGEntry, KGKind
 from kg_rag.registry import KGRegistry
+
+
+def make_graph(path: Path) -> Path:
+    """Write a graph with one node, the least that counts as a built KG.
+
+    :param path: Where to create the ``graph.sqlite``; its folder must exist.
+    :return: *path*.
+    """
+    with GraphStore(path) as store:
+        store.write([NodeSpec("doc:a.md", "document", "a.md", "a.md", "a.md")], [])
+    return path
 
 
 @pytest.fixture(autouse=True)
@@ -74,15 +87,14 @@ def sample_entry(tmp_path: Path) -> KGEntry:
 
 @pytest.fixture
 def built_entry(tmp_path: Path) -> KGEntry:
-    """A KGEntry whose sqlite_path actually exists (is_built=True)."""
+    """A KGEntry whose graph holds a node (is_built=True)."""
     repo = tmp_path / "builtrepo"
     repo.mkdir()
     venv = repo / ".venv"
     venv.mkdir()
     db_dir = repo / ".pycodekg"
     db_dir.mkdir()
-    sqlite = db_dir / "graph.sqlite"
-    sqlite.touch()
+    sqlite = make_graph(db_dir / "graph.sqlite")
     return KGEntry(
         name="built-code",
         kind=KGKind.CODE,
@@ -203,8 +215,7 @@ def reg_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         for name, kind in {"code-a": KGKind.CODE, "doc-b": KGKind.DOC}.items():
             repo = tmp_path / name
             (repo / ".venv").mkdir(parents=True)
-            sqlite = repo / "graph.sqlite"
-            sqlite.touch()
+            sqlite = make_graph(repo / "graph.sqlite")
             entry = KGEntry(
                 name=name, kind=kind, repo_path=repo, venv_path=repo / ".venv", sqlite_path=sqlite
             )

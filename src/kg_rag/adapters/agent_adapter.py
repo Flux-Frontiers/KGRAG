@@ -25,6 +25,7 @@ from __future__ import annotations
 from typing import Any
 
 from kg_utils.stats import flat_stats
+from kg_utils.store import graph_is_built
 
 from kg_rag.adapters._module_adapter import ModuleKGAdapter
 from kg_rag.primitives import KGKind
@@ -58,7 +59,7 @@ class AgentKGAdapter(ModuleKGAdapter):
         }
 
     def is_available(self) -> bool:
-        """Return True if agent_kg is importable and the graph DB exists.
+        """Return True if agent_kg is importable and the graph holds a node.
 
         Checks the canonical ``.agentkg/graph.sqlite`` path when
         ``entry.sqlite_path`` is not explicitly set.
@@ -71,7 +72,7 @@ class AgentKGAdapter(ModuleKGAdapter):
             import agent_kg  # noqa: F401, PLC0415  # pylint: disable=import-outside-toplevel
         except ImportError:
             return False
-        return (self.entry.repo_path / ".agentkg" / "graph.sqlite").exists()
+        return graph_is_built(self.entry.repo_path / ".agentkg" / "graph.sqlite")
 
     def _collect_snapshot_metrics(self) -> dict[str, Any]:
         """Return AgentKG-specific metrics for the snapshot."""

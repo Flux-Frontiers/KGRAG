@@ -3,7 +3,7 @@ test_cmd_corpus_io.py
 
 Tests for the ``kgrag export`` / ``kgrag import`` commands and their helpers.
 
-These tests build small on-disk fixtures (a fake SQLite file and a fake
+These tests build small on-disk fixtures (a one-node graph and a fake
 LanceDB directory), exercise the CLI with an isolated --registry, and
 verify both the archive contents and the post-import registry state.
 """
@@ -15,6 +15,7 @@ import tarfile
 from pathlib import Path
 
 from click.testing import CliRunner
+from conftest import make_graph
 
 from kg_rag.cli.cmd_corpus_io import (
     ARCHIVE_SUFFIX,
@@ -42,7 +43,6 @@ def _make_built_kg(
     with_sqlite: bool = True,
     with_lancedb: bool = False,
     with_vectors: bool = False,
-    sqlite_bytes: bytes = b"FAKE-SQLITE-CONTENT\n",
     vectors_bytes: bytes = b"FAKE-SQLITE-VEC-CONTENT\n",
     lancedb_files: dict[str, bytes] | None = None,
 ) -> KGEntry:
@@ -58,8 +58,7 @@ def _make_built_kg(
     if with_sqlite:
         kg_dir = repo / ".pycodekg"
         kg_dir.mkdir(exist_ok=True)
-        sqlite_path = kg_dir / "graph.sqlite"
-        sqlite_path.write_bytes(sqlite_bytes)
+        sqlite_path = make_graph(kg_dir / "graph.sqlite")
 
     vectors_path = None
     if with_vectors:
@@ -614,16 +613,15 @@ class TestCLIImport:
 class TestRoundTrip:
     def test_export_then_import_preserves_data(self, tmp_path):
         # Source: build, register, export
-        sqlite_payload = b"the original bits\n"
         vectors_payload = b"vectors here\n"
         entry = _make_built_kg(
             tmp_path,
             "round",
             with_sqlite=True,
             with_vectors=True,
-            sqlite_bytes=sqlite_payload,
             vectors_bytes=vectors_payload,
         )
+        sqlite_payload = entry.sqlite_path.read_bytes()
         _register(tmp_path, entry)
 
         archive = tmp_path / f"round{ARCHIVE_SUFFIX}"

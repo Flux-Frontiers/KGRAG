@@ -407,7 +407,7 @@ class TestKGRegistryStats:
         assert s.by_kind["doc"] == 1
 
     def test_stats_built_count(self, tmp_path, tmp_registry, built_entry):
-        # built_entry has sqlite_path that exists → is_built = True
+        # built_entry has a graph with a node → is_built = True
         tmp_registry.register(built_entry)
 
         unbuilt_repo = tmp_path / "unbuilt"

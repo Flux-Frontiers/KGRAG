@@ -103,8 +103,7 @@ def export_corpus(name_or_id: str, output_path: str | None, force: bool, registr
 
     if not entry.is_built:
         console.print(
-            f"[red]Cannot export[/red] [bold]{entry.name}[/bold]: "
-            "no SQLite or vector index on disk."
+            f"[red]Cannot export[/red] [bold]{entry.name}[/bold]: its index is missing or empty."
         )
         raise SystemExit(1)
 

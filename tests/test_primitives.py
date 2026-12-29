@@ -7,9 +7,12 @@ CrossHit, CrossQueryResult, CrossSnippet, CrossSnippetPack.
 
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
 
 import pytest
+from conftest import make_graph
+from kg_utils.store import GraphStore
 
 from kg_rag.primitives import (
     CrossHit,
@@ -126,9 +129,38 @@ class TestKGEntry:
         )
         assert entry.is_built is False
 
-    def test_is_built_true_sqlite_exists(self, tmp_path):
-        db = tmp_path / "graph.sqlite"
-        db.touch()
+    def test_is_built_false_when_the_graph_is_empty(self, tmp_path):
+        """A zero-byte file and a graph with no nodes, even beside a vector store."""
+        blank, nodeless = tmp_path / "blank.sqlite", tmp_path / "nodeless.sqlite"
+        blank.touch()
+        with GraphStore(nodeless) as store:
+            store.write([], [])
+        vec = tmp_path / "vectors.sqlite"
+        vec.touch()
+        for db in (blank, nodeless):
+            entry = KGEntry(
+                name="n",
+                kind=KGKind.CODE,
+                repo_path=tmp_path,
+                venv_path=tmp_path,
+                sqlite_path=db,
+                vectors_path=vec,
+            )
+            assert entry.is_built is False
+        assert blank.stat().st_size == 0
+
+    def test_a_metabolic_graph_is_built_with_its_own_node_table(self, tmp_path):
+        db = tmp_path / "hsa.sqlite"
+        with sqlite3.connect(db) as con:
+            con.execute("CREATE TABLE meta_nodes (id TEXT)")
+            con.execute("INSERT INTO meta_nodes VALUES ('cpd:C00031')")
+        entry = KGEntry(
+            name="n", kind=KGKind.META, repo_path=tmp_path, venv_path=tmp_path, sqlite_path=db
+        )
+        assert entry.is_built is True
+
+    def test_is_built_true_sqlite_has_a_node(self, tmp_path):
+        db = make_graph(tmp_path / "graph.sqlite")
         entry = KGEntry(
             name="n",
             kind=KGKind.CODE,

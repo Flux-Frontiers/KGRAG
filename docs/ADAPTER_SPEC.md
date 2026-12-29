@@ -561,7 +561,7 @@ class KGEntry:
 
     @property
     def is_built(self) -> bool:
-        """True if at least one DB file exists and is non-empty."""
+        """True if the graph holds a node, or there is a vector store and no graph."""
 ```
 
 ### `CrossHit` (single query result)
