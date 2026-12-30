@@ -89,7 +89,7 @@ packages = [{ include = "kg_rag", from = "src" }]
 # ---------------------------------------------------------------------------
 [project]
 name = "kg-rag"
-version = "0.30.0"
+version = "0.30.1"
 description = "Orchestration layer for the KGRAG(tm) components."
 readme = "README.md"
 license = "Elastic-2.0"
