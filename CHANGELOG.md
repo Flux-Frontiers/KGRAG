@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.1] - 2026-12-30
+
 ### Changed
 
-- The lock carries the current fleet releases: kgmodule-utils 0.41.0, agent-kg
-  0.20.0, diary-kg 0.109.0, doc-kg 0.34.0 and vault-kg 0.9.0.
+- The lock carries the current fleet releases: agent-kg 0.20.0, connectome-kg
+  0.14.0, diary-kg 0.109.0, doc-kg 0.35.1, imagewright 0.3.0, kgmodule-utils
+  0.41.0, memory-kg 0.16.0, metabo-kg 0.19.0, pycode-kg 0.34.1, swift-kg 0.8.0,
+  tscode-kg 0.11.0 and vault-kg 0.9.0.
 
 ### Fixed
 
