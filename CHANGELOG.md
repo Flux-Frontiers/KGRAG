@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The lock moves to mflux 0.26.0, transformers 5.27.1 and huggingface-hub 2.9.0.
   This closes CVE-2026-145808 (high), which affects only `transformers serve`.
+- The lock carries ftree-kg 0.23.0, memory-kg 0.16.1 and metabo-kg 0.20.0.
 
 ## [0.30.1] - 2026-12-30
 
