@@ -1609,20 +1609,20 @@ tqdm = ["tqdm"]
 
 [[package]]
 name = "ftree-kg"
-version = "0.22.0"
+version = "0.23.0"
 description = "KGModule for file tree knowledge graphs"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "ftree_kg-0.22.0-py3-none-any.whl", hash = "sha256:3f5291d664b1cf56c98d7d6d617adc2a1a84b4cbbc5cd0ea8b7f2c316aae84bf"},
-    {file = "ftree_kg-0.22.0.tar.gz", hash = "sha256:47aac212c812064a384a84e91bfe9921ecfb7d15a6db1adeb81ea857240814af"},
+    {file = "ftree_kg-0.23.0-py3-none-any.whl", hash = "sha256:f1ea1188f104f1d9a93967712a02a4184addd2b6658c3b94841fda2da6b7da6d"},
+    {file = "ftree_kg-0.23.0.tar.gz", hash = "sha256:7ad506dff93575c04de42d561237a742a54059eb2c96d5d83e0896de0f41f7f5"},
 ]
 markers = {main = "extra == \"filetree\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.37.0", extras = ["mcp", "semantic", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.41.0", extras = ["mcp", "semantic", "sqlite-vec"]}
 pillow = ">=13.0.0"
 rich = ">=13.0.0,<15.0.0"
 
@@ -2919,14 +2919,14 @@ files = [
 
 [[package]]
 name = "memory-kg"
-version = "0.16.0"
+version = "0.16.1"
 description = "A tool to build a semantically searchable knowledge graph from memories"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "memory_kg-0.16.0-py3-none-any.whl", hash = "sha256:76997ac3110aef46820630f9fb039c35bd9e70a7e4204be4ff671785f91fa0d3"},
-    {file = "memory_kg-0.16.0.tar.gz", hash = "sha256:41b5e0da9e5a8eb4ee53cd246902844bcbd685d0f24dec4d8b77060d85659997"},
+    {file = "memory_kg-0.16.1-py3-none-any.whl", hash = "sha256:6c9d51a93ef87d1a4567270b22e1bda58c435f5027d58f94c4be70f5db024414"},
+    {file = "memory_kg-0.16.1.tar.gz", hash = "sha256:7e2b252589b4514f35499bbec21290d4d8adcb118af28da60f58437204e688d3"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\""}
 
@@ -2948,14 +2948,14 @@ viz = ["plotly (>=5.14.0)", "pyvis (>=0.3.2)", "streamlit (>=1.35.0)"]
 
 [[package]]
 name = "metabo-kg"
-version = "0.19.0"
+version = "0.20.0"
 description = "Metabolic pathway parser and semantic knowledge graph with MCP support"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "metabo_kg-0.19.0-py3-none-any.whl", hash = "sha256:a8924142ab4f071281bb15eba1a2475c8d70ba62bd98389cd5c189602dc53fd3"},
-    {file = "metabo_kg-0.19.0.tar.gz", hash = "sha256:23caec95f9875fe5132d8189d9ff6cc52e31b26a47769d817e7411f592d4ddac"},
+    {file = "metabo_kg-0.20.0-py3-none-any.whl", hash = "sha256:daa100b5d92432626e1a4f1777777cab45369f4ade3a7c66a763e0d54da675e2"},
+    {file = "metabo_kg-0.20.0.tar.gz", hash = "sha256:c13d5fb7b02c1fa81eac06d824f7d925547b2eeaf18aebc1a723aeda950a0988"},
 ]
 markers = {main = "extra == \"meta\" or extra == \"all\""}
 
