@@ -1377,20 +1377,20 @@ files = [
 
 [[package]]
 name = "doc-kg"
-version = "0.35.1"
+version = "0.36.0"
 description = "A tool to build a semantically searchable knowledge graph from markdown and text documents"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "doc_kg-0.35.1-py3-none-any.whl", hash = "sha256:ae9b9d61b2a5b43c77bffe1e8e8cf3402dc319f27c9cd3d46ea818e804d9b5f0"},
-    {file = "doc_kg-0.35.1.tar.gz", hash = "sha256:9ce6beefba4648417f868c5fd7f1e939e222b6902c837892487e9fc0febf626d"},
+    {file = "doc_kg-0.36.0-py3-none-any.whl", hash = "sha256:eb3f342a0c4cc1da06ca1cf138b6f627f1f2a299e1df4facdc242558531c6ff5"},
+    {file = "doc_kg-0.36.0.tar.gz", hash = "sha256:bc5a03d4792f447af0719a93b08549494b7a3f8eaa3286a2ae0b9c3fb78195db"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\" or extra == \"diary\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "pdf", "semantic"]}
+kgmodule-utils = {version = ">=0.42.0", extras = ["mcp", "pdf", "semantic"]}
 pyyaml = ">=6.0.0"
 rich = ">=14.3.3,<15"
 tqdm = ">=4.60"
@@ -2345,14 +2345,14 @@ torch = ["torch"]
 
 [[package]]
 name = "kgmodule-utils"
-version = "0.41.0"
+version = "0.42.0"
 description = "Shared types, graph store, semantic index, and pipeline base for the KGModule SDK"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "kgmodule_utils-0.41.0-py3-none-any.whl", hash = "sha256:6ffff3781feb2b836adc385556d8fcd56e25305eb60f03ac27be29a1d49bdb53"},
-    {file = "kgmodule_utils-0.41.0.tar.gz", hash = "sha256:3540b592035e7aac3f01f4d6c21ae88433e0b0846bbfe32911404c24ad441941"},
+    {file = "kgmodule_utils-0.42.0-py3-none-any.whl", hash = "sha256:f0280e118a5bdf27f224c96eb7497d6f5275cc7f2b54a52dab70c87d9c60ea88"},
+    {file = "kgmodule_utils-0.42.0.tar.gz", hash = "sha256:438c8bbb5e1ae26c752eb672a56d85ed4f3d6922d94c68b3270f08f3c3622189"},
 ]
 
 [package.dependencies]
@@ -2370,7 +2370,10 @@ pymupdf = [
 ]
 rich = {version = ">=13.0.0,<15.0.0", optional = true, markers = "extra == \"semantic\""}
 sentence-transformers = {version = ">=5.4.1,<6", optional = true, markers = "extra == \"semantic\""}
-sqlite-vec = {version = "0.1.9", optional = true, markers = "extra == \"semantic\" or extra == \"sqlite-vec\""}
+sqlite-vec = [
+    {version = "0.1.9", optional = true, markers = "extra == \"semantic\" or extra == \"sqlite-vec\""},
+    {version = "0.1.9", optional = true, markers = "extra == \"sqlite-vec\""},
+]
 torch = {version = ">=2.5.1", optional = true, markers = "extra == \"semantic\""}
 transformers = {version = ">=5.5.0,<6", optional = true, markers = "extra == \"semantic\""}
 
@@ -2919,20 +2922,20 @@ files = [
 
 [[package]]
 name = "memory-kg"
-version = "0.16.1"
+version = "0.17.0"
 description = "A tool to build a semantically searchable knowledge graph from memories"
 optional = false
 python-versions = "<3.14,>=3.12"
 groups = ["main", "dev"]
 files = [
-    {file = "memory_kg-0.16.1-py3-none-any.whl", hash = "sha256:6c9d51a93ef87d1a4567270b22e1bda58c435f5027d58f94c4be70f5db024414"},
-    {file = "memory_kg-0.16.1.tar.gz", hash = "sha256:7e2b252589b4514f35499bbec21290d4d8adcb118af28da60f58437204e688d3"},
+    {file = "memory_kg-0.17.0-py3-none-any.whl", hash = "sha256:35144f56859da1ecdb2ba7685735df934a3b3680fb8be08a6ff1a41d4ebd8649"},
+    {file = "memory_kg-0.17.0.tar.gz", hash = "sha256:64ffda2a52047f30986ede9c3009e6d3e053902145e0e967815f7b08768f34e9"},
 ]
 markers = {main = "extra == \"kg\" or extra == \"all\""}
 
 [package.dependencies]
 click = ">=8.1.0,<9"
-kgmodule-utils = {version = ">=0.40.0", extras = ["mcp", "sqlite-vec"]}
+kgmodule-utils = {version = ">=0.42.0", extras = ["mcp", "sqlite-vec"]}
 markdown-it-py = ">=3.0.0"
 numpy = ">=1.24.0"
 pandas = ">=2.0.0"
